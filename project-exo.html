@@ -29,6 +29,54 @@
 </div>
 </section>
 
+<section class="content-block"><h2>Ankle design process</h2>
+<p>The ankle was a group project for my kinematics and dynamics course (Group 4, with Adam Wells, Ava Cartwright, and Devin Gilbertson), done in collaboration with IEEE EXO. Our part of the exoskeleton is completely mechanical, while the knee and hip joints have electrical components. The goal was a passive ankle with no motor that moves with the wearer's ankle and uses a spring to return the foot to neutral. It could help people with limited mobility and could also be used for rehabilitation.</p>
+<p>The three hardest problems were designing a structure that supports the wearer properly, making sure the spring actually works during motion, and choosing the right spring constant.</p>
+<div class="steps">
+<div class="step"><p><strong>Research.</strong> As a group we researched range of motion and materials. A natural ankle has roughly 10 to 20&deg; of dorsiflexion (toes up) and 40 to 55&deg; of plantarflexion (toes down). Our first target was 15&deg; of dorsiflexion and 25&deg; of plantarflexion, and the final linkage was analyzed for 20&deg; and 45&deg;. Dorsiflexion matches the natural range and plantarflexion is more limited. We also reviewed the gait cycle, and the ankle mounts on the outer side of the leg so it does not hit the other leg while walking.</p></div>
+<div class="step"><p><strong>Requirements.</strong> A passive ankle, assisting both dorsiflexion and plantarflexion, comfortable and mounted on the outer side of the leg, and adjustable so one design fits different people. At the Nov 4 sign-off I wrote down questions on what type of patients it is for, whether to assist plantarflexion, dorsiflexion, or both, where to place the spring and how stiff it should be, whether to add cushioning, and how to fit many people.</p></div>
+<div class="step"><p><strong>Design selection.</strong> We divided up the design work, and mine was the design the group chose. I picked a crossed linkage instead of a simple hinge because its pivot point can shift the way a real ankle does, and the crossed links are arranged so they can move through the full range without hitting each other.</p></div>
+<div class="step"><p><strong>Sizing.</strong> We found the group member with median foot and calf measurements and sized the CAD model to them, with a 0.5 in tolerance on the footplate length and width and on the link lengths. Velcro straps and a sliding link let smaller users adjust the fit. The footplate is 7 in long and 5.5 in wide, and the crossed links put the foot's pivot point near the real ankle joint at neutral.</p></div>
+<div class="step"><p><strong>Fabrication.</strong> I decided the thicknesses and chose the spring. Devin fabricated the linkage and Adam fabricated the footplate, while Ava started the final report and put together the poster board.</p></div>
+<div class="step"><p><strong>Testing.</strong> We checked the range of motion, looked for interference between links, and modified the parts as we found problems.</p></div>
+</div>
+</section>
+
+<section class="content-block"><h2>Design change: from five-bar to crossed four-bar</h2>
+<p>Our original design got signed off, but the signature page shows the revised one. The original was a crossed five-bar with an extra joint (D) that used a TPU joint and two extra links. Shortly before presentation day we found there were too many degrees of freedom in those links, so the spring was never being used and the ankle was not working as intended.</p>
+<p>We removed the extra links and replaced them with a single link. That gave a crossed four-bar of links 1 to 4. We then added a slider at the top of the shank strut, so the cuff can slide along a slot. This is an adjustment only, so the wearer can line the pivot up with their own ankle, and it is not used while walking. The foot plate is the ground link, the leg moves relative to it, and the mechanism has two degrees of freedom by the Gr&uuml;bler equation: the leg tilt and the strut height adjustment.</p>
+</section>
+
+<section class="content-block"><h2>Spring selection</h2>
+<p>I picked the spring, a 180&deg; carbon steel torsion spring about 1.36 in in diameter, mounted on the pin where the shank strut meets link 2. It works as a centering spring. It is preloaded against stops on links 2 and 3, so rotating the foot in either direction winds the spring tighter and it pulls the foot back toward neutral.</p>
+<p>The kinematics show why the spring matters so much. The angle at the spring pin changes only about 0.4&deg; for every 1&deg; of leg-to-foot rotation (7.2&deg; for 20&deg; of dorsiflexion and about 18&deg; for 45&deg; of plantarflexion), so the foot feels only about 0.4 times the spring's torque. A stiff spring, or more preload, is needed to bring the foot back.</p>
+<p>On the built prototype the spring was too weak, and combined with the weight of the steel mechanism it could not fully lift the toe while walking. It could hold itself in neutral off the leg, but it did not support the wearer as much as we wanted. A stiffer spring and lighter links would fix this.</p>
+</section>
+
+<section class="content-block"><h2>Kinematic analysis</h2>
+<ul class="bullets">
+<li><strong>Range of motion:</strong> the linkage does not lock up or collide until about 83&deg; of plantarflexion, so the working range is set by the angle stops at 20&deg; of dorsiflexion and 45&deg; of plantarflexion. The pivot point of the foot stays within about 0.6 to 1.3 in of the ankle axis, and the angle at pin C stays between 56&deg; and 98&deg;, far from the 0&deg; and 180&deg; positions where the linkage would lock.</li>
+<li><strong>Parameter study:</strong> we changed each link length by &plusmn;0.2 in in SOLIDWORKS and recorded the effect on the output rotation range. The shortest link (link 1) had the largest effect, link 3 had about half as much, and the two crossed links had none because of the symmetry of the design. Link 3 is the better one to change to tune a specific range.</li>
+<li><strong>Build:</strong> the links are 1/8 in steel, pinned with 1/4 in bolts and lock nuts, with washers between the links to cut friction. The nuts were left slightly loose so the links rotate freely, which left a little play sideways. The mechanism moved as a rigid planar linkage with no binding.</li>
+<li><strong>Next steps:</strong> aluminum links and footplate to reduce weight, a stiffer spring, and a high-friction pad on the bottom of the footplate so the wearer does not slip.</li>
+</ul>
+<p><a class="btn secondary" href="exo-ankle-project-report.pdf" target="_blank" rel="noopener">Read the team project report (PDF)</a></p>
+<p class="small">Group 4 report with Adam Wells, Ava Cartwright, and Devin Gilbertson. My design was the one the group selected, and I chose the thicknesses and the spring. Devin fabricated the linkage and Adam the footplate.</p>
+<div class="gallery">
+<figure class="figure contain"><img data-lightbox src="exo-ankle-labeled.jpg" alt="Labeled SolidWorks mechanism sketch of the ankle linkage"><figcaption>Labeled mechanism sketch of the final design, foot flat.</figcaption></figure>
+<figure class="figure contain"><img data-lightbox src="exo-ankle-sketch.jpg" alt="Hand sketch of the ankle linkage with adjustable straps and detachable sole"><figcaption>Early hand sketch: adjustable straps and a detachable sole, with an open question about securing the sole to the bracket.</figcaption></figure>
+</div>
+</section>
+
+<section class="content-block"><h2>Building and presenting the ankle prototype</h2>
+<p>Our group built the ankle prototype from steel and presented it on a poster board with the design process, gait cycle, linkage diagrams, and fabrication photos.</p>
+<div class="gallery">
+<figure class="figure contain"><img data-lightbox src="exo-ankle-fabrication.jpg" alt="Cut and welded steel ankle linkage parts with the torsion spring"><figcaption>Fabricating the strut, links, and torsion spring mount.</figcaption></figure>
+<figure class="figure contain"><img data-lightbox src="exo-ankle-prototype-parts.jpg" alt="Assembled ankle linkage prototype with strap before painting"><figcaption>Assembled linkage with the strap, before painting.</figcaption></figure>
+<figure class="figure contain"><img data-lightbox src="exo-ankle-poster-prototype.jpg" alt="Finished ankle prototype in front of the project poster board"><figcaption>The finished prototype in front of the group's poster board.</figcaption></figure>
+</div>
+</section>
+
 <section class="content-block"><h2>Design requirements being developed</h2>
 <ul class="bullets">
 <li>Research human gait and lower-limb biomechanics.</li>
