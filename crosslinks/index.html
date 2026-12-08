@@ -5,345 +5,508 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crosslinks: BSME + Math Minor</title>
 <style>
-:root{
-  --ink:#4b2740;--mute:#97708a;--line:#f3c9dc;--edge:#d3a9c0;--accent:#e0508a;--soft:#fff5fa;
-}
+:root{--ink:#26303b;--mute:#6f7b88;--line:#e3e0d8;--bg:#fbfaf7;--panel:#fff;--accent:#4b63d6;--out:#1f9d8a}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 ui-rounded,"Nunito","Quicksand","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
-  background:linear-gradient(160deg,#fff0f6 0%,#f6eeff 55%,#e9f8f3 100%);min-height:100vh}
-header{padding:22px 24px 6px}
-h1{margin:0 0 4px;font-size:26px;font-weight:800;color:#d23d7d;letter-spacing:-.01em}
-header p{margin:0;color:var(--mute);max-width:780px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 24px 6px}
-button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;transition:transform .08s,border-color .15s}
-button:hover{border-color:var(--accent);transform:translateY(-1px)}
-button.on{background:#ffe1ee;border-color:var(--accent)}
-button.big{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;margin-top:6px}
-button.big.undo{background:#fff;color:var(--accent)}
-.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.spacer{flex:1}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;padding:2px 24px 10px;align-items:center}
-.legend i{display:inline-block;width:22px;height:12px;border-radius:5px;vertical-align:-2px;margin-right:5px}
+body{margin:0;font:14px/1.5 ui-rounded,"Nunito","Quicksand","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:24px 24px 4px}
+h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:2px 0 8px;font-weight:700}
+header p{margin:0;color:var(--mute);max-width:800px}
+.tools{padding:12px 24px 0}
+input[type=search]{font:inherit;width:300px;max-width:100%;padding:9px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=search]:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:12px 24px 4px}
+.chip{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;background:#fff;font-size:13px;cursor:pointer;user-select:none;overflow:hidden}
+.chip:hover{border-color:#b9c0cc}
+.chip .nm{padding:3px 9px 3px 12px}
+.chip .tk{padding:3px 10px 3px 6px;color:#b4bcc6;font-weight:800}
+.chip .tk:hover{color:var(--accent)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.done{border-color:var(--accent)}
+.chip.done .tk{color:var(--accent)}
+.chip.on .tk{color:#cfd6e4}
+.chip.done.on .tk{color:#fff}
+.chip.done:not(.on){background:#eef1fd}
+.zoombar{display:flex;gap:8px;justify-content:flex-end;padding:6px 24px 8px}
+button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 14px;cursor:pointer}
+button:hover{border-color:#b9c0cc}
 .main{display:flex;gap:16px;padding:0 24px 28px}
-#map{flex:1;min-width:0;height:640px;background:rgba(255,255,255,.85);border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 28px rgba(224,80,138,.12)}
+#map{flex:1;min-width:0;height:840px;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
 svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 svg.drag{cursor:grabbing}
-aside{width:310px;flex:none;background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;max-height:640px;overflow:auto;box-shadow:0 8px 28px rgba(224,80,138,.12)}
-aside h2{margin:0 0 2px;font-size:18px;font-weight:800;color:#d23d7d}
+aside{width:340px;flex:none;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;max-height:840px;overflow:auto}
+aside h2{margin:0 0 4px;font-size:21px;font-weight:800;line-height:1.2}
 aside h3{margin:16px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;cursor:pointer;background:var(--soft)}
-.chip:hover{border-color:var(--accent)}
+aside p{margin:8px 0}
 .mute{color:var(--mute)}
-.prog{height:12px;border-radius:999px;background:#ffe9f2;overflow:hidden;margin:6px 0}
-.prog b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9cc2,#e0508a,#b07cf0)}
+.fam-tag{font-size:12.5px;font-weight:700}
+.formula{background:#f6f5f0;border-radius:12px;padding:10px 12px;font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-x:auto;white-space:nowrap}
+.chipbox{display:flex;flex-wrap:wrap;gap:6px}
+.mini{border:2px solid var(--line);border-radius:12px;padding:3px 10px;font-size:12.5px;line-height:1.3;cursor:pointer;background:#fff}
+.mini small{display:block;color:var(--mute);font-size:11px}
+.mini:hover{border-color:var(--accent)}
+.mini.in{border-left:4px solid var(--accent)}
+.mini.out{border-left:4px solid var(--out)}
+.pillc{border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:12.5px;cursor:pointer;background:#fff}
+.pillc:hover{border-color:var(--accent)}
+.prog{height:10px;border-radius:999px;background:#eceae3;overflow:hidden;margin:6px 0}
+.prog b{display:block;height:100%;background:var(--accent);border-radius:999px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
-.g-me{--l:#ffd9e8;--b:#f5a9c6;--d:#e0508a}
-.g-math{--l:#e6d9ff;--b:#c4aaf6;--d:#8a5cd6}
-.g-sci{--l:#cdf1e6;--b:#92d9c1;--d:#2f9e82}
-.g-both{--l:#ffe5c8;--b:#ffc68e;--d:#e8883a}
-.node{cursor:pointer}
-.node rect.box{fill:var(--l);stroke:var(--b);stroke-width:2}
-.node text{fill:var(--ink);pointer-events:none}
-.node .code{font-weight:800;font-size:11px}
-.node .nm{font-size:10.5px;opacity:.75}
-.node .ck{fill:#fff;stroke:var(--b);stroke-width:2;cursor:pointer}
-.node .tick{fill:none;stroke:var(--d);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
-.node.done rect.box{fill:var(--d);stroke:var(--d)}
-.node.done text{fill:#fff}
-.node.done .nm{opacity:.9}
-.node.done .ck{stroke:#fff}
-.node.done .tick{opacity:1}
-.node.ready rect.box{stroke:var(--accent);stroke-dasharray:5 4;stroke-width:2.5}
-.node.sel rect.box{stroke:#4b2740;stroke-width:3.5;stroke-dasharray:none}
-.dim{opacity:.16}
-.edge{fill:none;stroke:var(--edge);stroke-width:1.6}
-.edge.co{stroke-dasharray:6 4}
-.edge.check{stroke:#f0a23c}
-.edge.hot{stroke:#7a3a58;stroke-width:2.6}
-.cl{fill:none;stroke:#d63a7a;stroke-width:2.6;stroke-dasharray:1 6;stroke-linecap:round}
+.fam rect.bx{stroke-width:1.5}
+.fam text.ft{font-weight:800;font-size:12.5px}
+.pill{cursor:pointer}
+.pill rect{stroke-width:1.3}
+.pill text{font-size:11px;pointer-events:none;fill:var(--ink)}
+.pill.learned text{fill:#fff;font-weight:700}
+.pill.sel rect{stroke:var(--ink)!important;stroke-width:3;stroke-opacity:1!important}
+.pill.nb rect{stroke:var(--ink)!important;stroke-width:1.8;stroke-opacity:1!important}
+.dim{opacity:.13}
+.edge{fill:none;stroke:#a9b1bd;stroke-width:1;opacity:.28}
+.edge.mid{opacity:.7;stroke-width:1.4;stroke:#7d8795}
+.edge.inn{stroke:var(--accent);opacity:1;stroke-width:2.2}
+.edge.outt{stroke:var(--out);opacity:1;stroke-width:2.2}
 @media (max-width:900px){.main{flex-direction:column}aside{width:auto;max-height:none}#map{height:520px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>✿ Crosslinks: BSME + Math Minor ✿</h1>
-  <p>Every required course in the USF 2026-27 BSME flowchart and the Math minor core, on one map. Tick the circle on a course when you finish it and its color gets darker. Click a course to follow its connections, or click a concept to see where an idea shows up again.</p>
+  <h1>Crosslinks</h1>
+  <div class="sub">An atlas of the BSME and the Math minor</div>
+  <p>The required courses of the USF 2026-27 BSME flowchart and the Math minor core, on one map. Every concept is wired to the ideas it builds on and to every place it shows up again: the same gradient runs through Calc 3, fluids, and heat transfer. Pick a course to light up its topics, click any concept to follow its lines, and tick the ✓ on courses you have finished to darken what you've covered.</p>
 </header>
-<div class="bar" id="bar"></div>
-<div class="legend"></div>
+<div class="tools"><input type="search" id="q" placeholder="Search a concept"></div>
+<div class="chips" id="chips"></div>
+<div class="zoombar"><button id="zo">−</button><button id="zi">+</button><button id="zf">Fit</button></div>
 <div class="main">
   <div id="map"><svg id="svg"></svg></div>
   <aside id="panel"></aside>
 </div>
 
 <script>
-const W=172,H=54,GX=196,GY=76,PX=24,PY=24;
+/* ---- courses: key -> [short name, catalog code] ---- */
+const CR={
+ C1:['Calc I','MAC 2311'],C2:['Calc II','MAC 2312'],C3:['Calc III','MAC 2313'],
+ BR:['Bridge to Proofs','MGF 3301'],LA:['Linear Algebra','MAS 3105'],VC:['Vector Calculus','MAS 3156'],
+ DE:['Diff Eq','EGN 3433 / MAP 2302'],P1:['Physics I','PHY 2048'],P2:['Physics II','PHY 2049'],CH:['Chemistry I','CHM 2045'],
+ TH:['Thermo I','EGN 3343'],MT:['Materials I','EGN 3365'],ST:['Statics','EGN 3311'],MS:['Mech. of Solids','EML 3500'],
+ DY:['Dynamics','EGN 3321'],CAD:['CAD','EML 3022'],PR:['Programming','EML 3035'],CM:['Comp. Methods','EML 3041'],
+ FL:['Fluid Systems','EML 3701'],MF:['Mfg Processes','EML 4325'],KD:['Kinematics of Machinery','EML 3262'],
+ STA:['Statistics','EGN 2440 / STA 2023'],EL:['Electrical Systems','EML 3390 / EGN 3373'],ML:['Measurements Lab','EML 3303'],
+ L2:['ME Lab II','EML 4302'],CT:['Controls','EML 4312'],VB:['Vibrations','EML 4220'],HT:['Heat Transfer','EML 4123'],
+ MD:['Machine Design','EML 4501'],CP:['Capstone','EML 4550 / 4551']
+};
 
-/* g: me = BSME, math = Math minor, sci = physics/chem, both = counts for both */
-const N=[
- {id:'MAC2311',code:'MAC 2311',name:'Calculus I',hrs:4,c:0,r:0,g:'both',note:'The minor also accepts MAC 2281 (Engineering Calculus I) in its place.'},
- {id:'MAC2312',code:'MAC 2312',name:'Calculus II',hrs:4,c:1,r:0,g:'both',note:'The minor also accepts MAC 2282 (Engineering Calculus II) in its place.'},
- {id:'MAC2313',code:'MAC 2313',name:'Calculus III',hrs:4,c:2,r:0,g:'both',note:'The minor also accepts MAC 2283 (Engineering Calculus III) in its place.'},
- {id:'MAP2302',code:'EGN 3433 / MAP 2302',name:'Modern Analysis / Diff Eq',hrs:3,c:3,r:0,g:'me',note:'The chart lets you take EGN 3433 or MAP 2302. Printed prerequisite for EGN 3433: Calc II and PHY 2048.'},
- {id:'MGF3301',code:'MGF 3301',name:'Bridge to Abstract Math',hrs:3,c:1,r:1,g:'math'},
- {id:'MAS3105',code:'MAS 3105',name:'Linear Algebra',hrs:3,c:2,r:1,g:'math',note:'Prerequisites for the minor-only courses are not drawn.'},
- {id:'MAS3156',code:'MAS 3156',name:'Vector Calculus',hrs:3,c:3,r:1,g:'math',note:'Prerequisites for the minor-only courses are not drawn.'},
- {id:'PHY2048',code:'PHY 2048 + L',name:'Physics I (calc based)',hrs:4,c:1,r:3,g:'sci',note:'The lab (PHY 2048L, 1 hr) is a co-requisite and is merged into this box.'},
- {id:'PHY2049',code:'PHY 2049 + L',name:'Physics II (calc based)',hrs:4,c:2,r:3,g:'sci',note:'The lab (PHY 2049L, 1 hr) is a co-requisite and is merged into this box.'},
- {id:'CHM2045',code:'CHM 2045 + L',name:'General Chemistry I',hrs:4,c:0,r:4,g:'sci',note:'The lab (CHM 2045L, 1 hr) is merged into this box.'},
- {id:'EGN3000',code:'EGN 3000 + L',name:'Foundations of Eng.',hrs:6,c:0,r:6,g:'me',note:'EGN 3000 and its lab (EGN 3000L) are merged into this box.'},
- {id:'EGN3343',code:'EGN 3343',name:'Thermodynamics I',hrs:3,c:3,r:3,g:'me',note:'Min grade C.'},
- {id:'EGN3365',code:'EGN 3365',name:'Materials Eng. I',hrs:3,c:3,r:4,g:'me'},
- {id:'EGN3311',code:'EGN 3311',name:'Statics',hrs:3,c:2,r:5,g:'me',note:'Min grade C+.'},
- {id:'EML3500',code:'EML 3500',name:'Mechanics of Solids',hrs:3,c:3,r:5,g:'me',note:'Min grade C.'},
- {id:'EGN3321',code:'EGN 3321',name:'Dynamics',hrs:3,c:3,r:6,g:'me',note:'Min grade C+.'},
- {id:'EML3022',code:'EML 3022',name:'Comp. Aided Design',hrs:3,c:3,r:7,g:'me'},
- {id:'EML3035',code:'EML 3035',name:'Programming Concepts',hrs:3,c:3,r:2,g:'me'},
- {id:'EML3041',code:'EML 3041',name:'Computational Methods',hrs:3,c:4,r:2,g:'me',note:'Restricted: needs Upper Division (ULDP). Needs Thermo and Mechanics of Solids.'},
- {id:'EML3701',code:'EML 3701',name:'Fluid Systems',hrs:3,c:4,r:3,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
- {id:'EML4325',code:'EML 4325',name:'Mech. Mfg. Processes',hrs:3,c:4,r:4,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
- {id:'EML3262',code:'EML 3262',name:'Kinematics & Dyn. of Mach.',hrs:3,c:4,r:6,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
- {id:'STA',code:'EGN 2440 / STA 2023',name:'Statistics',hrs:3,c:4,r:0,g:'me',note:'The chart lets you take EGN 2440 or STA 2023. No prerequisite is listed.'},
- {id:'ELEC',code:'EML 3390 / EGN 3373',name:'Electrical Systems',hrs:3,c:4,r:1,g:'me',note:'The chart lets you take EML 3390 or EGN 3373.'},
- {id:'EML3303',code:'EML 3303',name:'Measurements Lab',hrs:3,c:5,r:0,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'EML4302',code:'EML 4302',name:'Mech. Eng. Lab II',hrs:3,c:6,r:0,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'EML4312',code:'EML 4312',name:'Mechanical Controls',hrs:3,c:6,r:1,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'EML4220',code:'EML 4220',name:'Vibrations',hrs:3,c:6,r:2,g:'me'},
- {id:'EML4123',code:'EML 4123',name:'Heat Transfer',hrs:3,c:5,r:3,g:'me'},
- {id:'EML4501',code:'EML 4501',name:'Machine Design',hrs:3,c:5,r:6,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'EML4550',code:'EML 4550',name:'Capstone Design I',hrs:3,c:6,r:5,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'EML4551',code:'EML 4551',name:'Capstone Design II',hrs:3,c:7,r:5,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
- {id:'ELECTV',code:'Tech / Design / Sci',name:'Electives (3 courses)',hrs:9,c:7,r:2,g:'me',note:'Three 3-hour electives in the chart. No prerequisite lines are drawn for them.'}
+/* ---- topic families: [name, palette index, [id, concept, courses]] ---- */
+const PAL=[['#dbe7ff','#4a74d1'],['#d5eefa','#2f8fb8'],['#f8edc8','#b0801a'],['#e7defa','#7a5cc8'],['#d5f1e2','#2f9e6a'],
+ ['#ffe3cf','#d9773a'],['#dfe4fb','#5568c9'],['#e3efd2','#6b9a33'],['#efe7da','#9a7a4f'],['#fddcd5','#d4573f'],
+ ['#fde6c6','#c98418'],['#d1efef','#27908f'],['#fbf0b9','#a88f10'],['#d2ebe5','#3a8f7c'],['#eadcf4','#9157b5'],
+ ['#e8f2c4','#7e9a1f'],['#dbe6ef','#4c7595'],['#f1e4cf','#a8742e'],['#e1ebf8','#3f6db0']];
+const F=[
+['Limits & derivatives',0,[
+ ['limit','Limits & continuity','C1'],['deriv','Derivative as a rate of change','C1 P1'],['drules','Product, quotient & chain rules','C1'],
+ ['implicit','Implicit differentiation','C1'],['opt','Optimization','C1 MD'],['linapprox','Linearization','C1 CM']]],
+['Integration',1,[
+ ['integral','Definite integrals & Riemann sums','C1 C2'],['ftc','Fundamental theorem of calculus','C1 C2'],
+ ['usub','Substitution & integration by parts','C2'],['improper','Improper integrals','C2'],['areavol','Area, volume & work','C2 P1']]],
+['Sequences & series',2,[
+ ['series','Convergence tests','C2'],['power','Power series','C2 DE'],['taylor','Taylor series','C2 CM']]],
+['Vectors & 3D geometry',3,[
+ ['vec','Dot & cross products','C3 P1 ST'],['lines3d','Lines, planes & surfaces','C3 VC'],['polar','Polar, cylindrical & spherical','C2 C3 FL']]],
+['Proof & logic',8,[
+ ['logic','Logic & quantifiers','BR'],['sets','Sets & functions','BR LA'],['rel','Relations & equivalence','BR'],
+ ['direct','Contradiction, cases & contrapositive','BR LA VC'],['induct','Induction','BR']]],
+['Partial derivatives',4,[
+ ['partial','Partial derivatives','C3 TH HT'],['gradient','Gradient & directional derivative','C3 VC HT FL'],
+ ['chain3','Multivariable chain rule','C3 TH'],['lagr','Lagrange multipliers','C3 VC']]],
+['Multiple integrals & vector calc',5,[
+ ['multint','Double & triple integrals','C3 ST FL'],['jacobian','Change of variables & Jacobian','C3 VC'],
+ ['lineint','Line integrals & work','C3 VC P2'],['div','Divergence & curl','C3 VC FL'],
+ ['flux','Flux & surface integrals','C3 VC FL HT'],['greens','Green, Stokes & divergence thms','C3 VC EL']]],
+['Linear algebra',6,[
+ ['matrix','Matrices & linear systems','LA CM ST'],['gauss','Gaussian elimination & LU','LA CM'],['vspace','Vector spaces, span & basis','LA'],
+ ['lintrans','Linear transformations','LA KD'],['det','Determinants','LA'],['eig','Eigenvalues & eigenvectors','LA VB MS CT'],
+ ['ortho','Orthogonality & least squares','LA STA'],['diag','Diagonalization','LA DE']]],
+['Differential equations',7,[
+ ['ode1','First-order ODEs','DE HT'],['ode2','Second-order linear ODEs','DE DY VB CT'],['laplace','Laplace transforms','DE CT EL'],
+ ['odesys','Systems of ODEs','DE CT VB'],['modeling','Modeling with ODEs','DE HT EL']]],
+['Statics & dynamics of bodies',9,[
+ ['newton',"Newton's laws",'P1 DY'],['fbd','Free-body diagrams & equilibrium','ST DY MS KD MD'],['moment','Moments & couples','ST MD'],
+ ['trusses','Trusses & frames','ST'],['friction','Friction','ST P1 DY'],['centroid','Centroids & moments of inertia','ST MS DY'],
+ ['kin','Kinematics of particles & bodies','DY KD'],['kinetics','Force, energy & momentum methods','DY KD P1'],['mech','Linkages & degrees of freedom','KD']]],
+['Strength of materials',10,[
+ ['stress','Stress & strain','MS MT MD'],['hooke',"Hooke's law & elasticity",'MT MS'],['axial','Axial, torsion & bending','MS MD'],
+ ['beams','Beam diagrams & deflection','MS MD'],['mohr',"Mohr's circle & principal stress",'MS MD'],['buckling','Buckling','MS'],
+ ['fail','Failure theories & safety factor','MS MD MT'],['fatigue','Fatigue & stress concentration','MD MT']]],
+['Materials & manufacturing',11,[
+ ['bond','Bonding & crystal structure','CH MT'],['defect','Defects, diffusion & phase diagrams','MT'],['mprops','Mechanical properties & testing','MT L2'],
+ ['heat','Heat treatment & microstructure','MT MF'],['forming','Forming: rolling, forging, extrusion','MF'],['machining','Machining mechanics','MF'],
+ ['casting','Casting & welding','MF'],['tol','Tolerances & process planning','MF CAD MD']]],
+['Energy & thermodynamics',12,[
+ ['work','Work & energy','P1 TH'],['props','Properties & property tables','TH CH'],['ideal','Ideal gas','CH TH'],
+ ['firstlaw','First law & energy balance','TH FL HT'],['secondlaw','Second law & entropy','TH'],['cycles','Power & refrigeration cycles','TH'],
+ ['stoich','Stoichiometry & reactions','CH']]],
+['Design',18,[
+ ['design','Design process & requirements','CP MD'],['gears','Gears, cams & drivetrains','KD MD'],['bearings','Shafts, bearings & fasteners','MD'],
+ ['dfm','Design for manufacturing','MF CP MD'],['proto','Prototyping, testing & reports','CP L2']]],
+['Fluids & heat transfer',13,[
+ ['pressure','Pressure & hydrostatics','FL'],['bern','Bernoulli & mass conservation','FL'],['momentum','Control-volume momentum','FL'],
+ ['pipe','Pipe flow & losses','FL'],['dimen','Dimensional analysis','FL L2'],['conduction',"Conduction & Fourier's law",'HT'],
+ ['convect','Convection & boundary layers','HT FL'],['radiation','Radiation','HT'],['hx','Heat exchangers','HT TH']]],
+['Electricity & circuits',14,[
+ ['ohm',"Ohm's & Kirchhoff's laws",'EL P2'],['rlc','RC, RL & RLC circuits','EL DE CT'],['opamp','Op-amps','EL'],
+ ['ac','AC & phasors','EL P2'],['motors','Motors & actuators','EL CT'],['fields','Electric & magnetic fields','P2 VC']]],
+['Computing & numerics',15,[
+ ['ctrl','Variables, loops & functions','PR'],['arrays','Arrays, pointers & memory','PR'],['algo','Algorithms & debugging','PR CM'],
+ ['root','Root finding','CM FL'],['interp','Interpolation & curve fitting','CM STA'],['integ','Numerical integration','CM'],
+ ['numode','Numerical ODE solvers','CM DE'],['linsolve','Numerical linear systems','CM LA'],['cadmodel','Parametric CAD & assemblies','CAD'],
+ ['fea','Finite element basics','CAD MD']]],
+['Controls & vibrations',16,[
+ ['sdof','Single-DOF vibration','VB DY'],['damping','Damping & resonance','VB CT'],['modal','Natural frequencies & modes','VB'],
+ ['tf','Transfer functions','CT'],['stability','Stability & poles','CT'],['pid','Feedback & PID control','CT'],['freq','Frequency response','CT VB']]],
+['Statistics & measurement',17,[
+ ['prob','Probability & distributions','STA'],['infer','Estimation & confidence intervals','STA L2'],['regress','Regression','STA ML L2'],
+ ['uncert','Measurement uncertainty','ML L2'],['sensors','Sensors & data acquisition','ML EL CT']]]
 ];
+const ROWS=[[0,1,2,3,4],[5,6,7,8],[9,10,11,12,13],[14,15,16,17,18]];
 
-/* [from, to, type, how sure]  rule = printed in the chart's text or legend,
-   chart = arrow read from the flowchart, check = hard to trace, verify */
-const E=[
- ['MAC2311','MAC2312','pre','chart'],['MAC2312','MAC2313','pre','chart'],
- ['MAC2313','MAP2302','pre','chart'],['MAC2312','MAP2302','pre','rule'],['PHY2048','MAP2302','pre','rule'],
- ['MAC2311','PHY2048','pre','chart'],['PHY2048','PHY2049','pre','chart'],
- ['PHY2049','EGN3343','pre','check'],['PHY2048','EGN3311','pre','chart'],['PHY2048','EML3035','pre','check'],
- ['EGN3311','EML3500','pre','chart'],['EGN3311','EGN3321','pre','chart'],['EGN3311','EGN3365','co','chart'],
- ['EGN3321','EML3262','pre','chart'],['EML3022','EML3262','pre','chart'],['EGN3365','EML4325','pre','chart'],
- ['EML3035','EML3041','pre','chart'],['MAP2302','EML3041','pre','chart'],
- ['EML3701','EML4123','pre','chart'],['EML3262','EML4501','pre','chart'],
- ['EML4501','EML4550','co','check'],['EML4123','EML4550','co','check'],['EML4550','EML4551','pre','chart'],
- ['STA','EML3303','pre','chart'],['EML3303','EML4302','pre','chart'],
- ['ELEC','EML4312','pre','check'],['EML3041','EML4312','pre','check'],
- ['EML3262','EML4220','pre','check'],['EML3041','EML4220','pre','check'],['EML4312','EML4551','co','check']
-];
-/* chart legend: starred courses need Thermo I and Mechanics of Solids */
-['EML3041','EML3701','EML3262','EML4325'].forEach(t=>{E.push(['EGN3343',t,'pre','rule']);E.push(['EML3500',t,'pre','rule']);});
+/* ---- one-line descriptions ---- */
+const DESC={
+ limit:'What a function approaches as its input nears a point. The foundation of calculus.',
+ deriv:'Instantaneous rate of change: the slope of a curve at a point.',
+ drules:'Rules for differentiating products, quotients and compositions of functions.',
+ implicit:'Differentiating relations where y is not isolated, including related-rates problems.',
+ opt:'Using derivatives to find maxima and minima.',
+ linapprox:'Approximating a function by its tangent line near a point.',
+ integral:'Accumulating a quantity as a limit of sums, such as area under a curve.',
+ ftc:'Links antiderivatives to accumulation: differentiation and integration undo each other.',
+ usub:'Techniques that reverse the chain rule and product rule.',
+ improper:'Integrals over infinite ranges or past singularities, evaluated as limits.',
+ areavol:'Using integrals to find areas, volumes of revolution and work.',
+ series:'Tests that decide whether an infinite sum converges.',
+ power:'Functions written as infinite sums of powers of x.',
+ taylor:'A smooth function rebuilt as a polynomial from its derivatives at one point.',
+ vec:'Dot product measures alignment; cross product gives a perpendicular vector and an area.',
+ lines3d:'Describing lines, planes and surfaces in three dimensions.',
+ polar:'Coordinate systems that fit circles, cylinders and spheres.',
+ logic:'Statements, truth values, and the quantifiers "for all" and "there exists".',
+ sets:'The language of sets, functions, injections and surjections.',
+ rel:'Ways elements relate to each other, and how equivalence relations split a set into classes.',
+ direct:'The standard proof moves beyond direct argument: contrapositive, contradiction and cases.',
+ induct:'Proving a statement for every natural number from a base case and a step.',
+ partial:'The rate of change of a multivariable function in one variable, others held fixed.',
+ gradient:'The vector pointing in the direction of steepest increase of a field.',
+ chain3:'How a function of several variables changes along a path.',
+ lagr:'Optimizing a function subject to a constraint.',
+ multint:'Integrating over areas and volumes.',
+ jacobian:'The scaling factor when switching coordinates inside an integral.',
+ lineint:'Integrating a field along a curve; work done by a force.',
+ div:'Divergence measures spreading out of a field; curl measures its rotation.',
+ flux:'The amount of a field passing through a surface.',
+ greens:'Relate an integral over a region to one over its boundary. The higher-dimensional FTC.',
+ matrix:'Writing and solving many linear equations at once.',
+ gauss:'Row reduction and factorization for solving linear systems.',
+ vspace:'The abstract setting for linear algebra: span, independence and basis.',
+ lintrans:'Maps that preserve addition and scaling; every one is a matrix.',
+ det:'A single number that tells whether a matrix is invertible and how it scales volume.',
+ eig:'Directions a matrix only stretches. They give natural frequencies, principal stresses and stability.',
+ ortho:'Perpendicularity, projections and best-fit solutions.',
+ diag:'Rewriting a matrix in its eigenbasis so systems decouple.',
+ ode1:'Equations relating a function to its first derivative: growth, decay, cooling.',
+ ode2:'Equations with a second derivative: oscillators, damped systems, beams.',
+ laplace:'Turning differential equations into algebra in the s-domain.',
+ odesys:'Several coupled differential equations, solved with matrices and eigenvalues.',
+ modeling:'Turning a physical situation into a differential equation and interpreting the result.',
+ newton:'Force equals mass times acceleration; the starting point of mechanics.',
+ fbd:'Isolating a body and drawing every force on it, then writing the balance equations.',
+ moment:'The turning effect of a force about a point, and pure couples.',
+ trusses:'Finding member forces in structures of two-force members.',
+ friction:'Contact forces that resist sliding, from static limits to kinetic friction.',
+ centroid:'The geometric center of an area, and how its area is distributed about an axis.',
+ kin:'Describing motion with position, velocity and acceleration, with no forces yet.',
+ kinetics:'Linking forces to motion by Newton, by work-energy, or by impulse-momentum.',
+ mech:'How linkages move, and how many independent inputs a mechanism needs.',
+ stress:'Internal force per area, and the deformation it produces.',
+ hooke:'Stress proportional to strain in the elastic range.',
+ axial:'Stress from pulling, twisting and bending a member.',
+ beams:'Internal shear and moment along a beam and how much it bends.',
+ mohr:'A graphical way to find principal stresses and maximum shear.',
+ buckling:'Sudden sideways collapse of slender members under compression.',
+ fail:'Predicting when a material yields or breaks, and building in a safety margin.',
+ fatigue:'Failure under repeated loading, made worse by notches and holes.',
+ bond:'How atoms bond and arrange, and how that sets material properties.',
+ defect:'Imperfections, atom movement and phase diagrams in metals.',
+ mprops:'Strength, ductility and toughness from tension tests and other tests.',
+ heat:'Changing a metal\'s microstructure with heating and cooling to tune its properties.',
+ forming:'Shaping solid metal by plastic deformation.',
+ machining:'Removing material with cutting tools: forces, speeds and finish.',
+ casting:'Shaping by pouring molten metal, and joining by welding.',
+ tol:'Allowable variation in size and the planning of a process to hold it.',
+ work:'Force acting through a distance changes an object\'s energy.',
+ props:'State variables and the tables that give pressure, temperature, and energy for a substance.',
+ ideal:'A simple model relating pressure, volume and temperature of a gas.',
+ firstlaw:'Energy is conserved: heat in minus work out equals the change in energy.',
+ secondlaw:'Processes have a direction; entropy limits how well energy can be converted.',
+ cycles:'Engines and refrigerators analyzed as repeating thermodynamic cycles.',
+ stoich:'Balancing chemical equations and tracking amounts of reactants and products.',
+ design:'Turning needs into requirements, concepts and a chosen design.',
+ gears:'Transmitting motion and torque with gears and cams.',
+ bearings:'Sizing shafts, selecting bearings and choosing fasteners.',
+ dfm:'Choosing shapes and tolerances that are easy to make.',
+ proto:'Building, testing and documenting a design.',
+ pressure:'How pressure builds with depth in a fluid at rest and the force it puts on surfaces.',
+ bern:'Energy and mass conservation along a streamline.',
+ momentum:'Forces on a fluid system from its momentum flow through a control volume.',
+ pipe:'Head loss from friction and fittings in pipe systems.',
+ dimen:'Reducing a problem to dimensionless groups that predict behavior at any scale.',
+ conduction:'Heat flowing through a solid because of a temperature gradient.',
+ convect:'Heat carried away by a moving fluid at a surface.',
+ radiation:'Heat transfer by electromagnetic emission, with no medium.',
+ hx:'Devices that move heat between two fluids.',
+ ohm:'Voltage, current and resistance, and the loop and node rules for circuits.',
+ rlc:'Circuits with capacitors and inductors, whose response is a differential equation.',
+ opamp:'High-gain amplifier building blocks for signal conditioning.',
+ ac:'Sinusoidal steady state, handled with complex impedance.',
+ motors:'Converting electrical power to motion, and the sensors that measure it.',
+ fields:'Forces from charges and currents, described with vector fields.',
+ ctrl:'The basic building blocks of a C program.',
+ arrays:'Memory layout, arrays and pointers in C.',
+ algo:'Planning a method step by step and finding why it fails.',
+ root:'Solving f(x) = 0 by iteration: bisection and Newton\'s method.',
+ interp:'Fitting a curve through or near measured points.',
+ integ:'Approximating integrals with trapezoids and Simpson\'s rule.',
+ numode:'Stepping a differential equation forward in time on a computer.',
+ linsolve:'Solving large linear systems on a computer, with attention to cost and accuracy.',
+ cadmodel:'Building solid models and assemblies driven by dimensions and constraints.',
+ fea:'Breaking a part into small elements and solving for stress and deflection numerically.',
+ sdof:'A mass, spring and damper responding to a disturbance or a forcing input.',
+ damping:'How energy loss shapes decay and how forcing near a natural frequency amplifies motion.',
+ modal:'The frequencies and shapes at which a system vibrates freely.',
+ tf:'Input-to-output relationship of a system in the s-domain.',
+ stability:'Whether a system settles, found from the location of its poles.',
+ pid:'Feedback control that acts on error, its accumulation and its rate.',
+ freq:'How a system responds to sinusoids of different frequencies.',
+ prob:'Random variables, distributions and the normal curve.',
+ infer:'Estimating a population value from a sample, with a measure of confidence.',
+ regress:'Fitting a model to data by least squares.',
+ uncert:'Quantifying measurement error and how it propagates into results.',
+ sensors:'Converting physical quantities to signals and recording them.'
+};
+const FORM={
+ deriv:'f′(x) = lim[h→0] (f(x+h) − f(x)) / h',ftc:'∫ₐᵇ F′(x) dx = F(b) − F(a)',taylor:'f(x) = Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!',
+ lagr:'∇f = λ ∇g',chain3:'df/dt = ∇f · r′(t)',partial:'∂f/∂x',gradient:'∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z)',
+ jacobian:'dA = |∂(x,y)/∂(u,v)| du dv',lineint:'W = ∫_C F · dr',flux:'Φ = ∬ F · n dS',div:'div F = ∇·F,  curl F = ∇×F',
+ greens:'∮_C F·dr = ∬_S (∇×F)·n dS',eig:'A v = λ v',ortho:'AᵀA x = Aᵀb',ode1:'y′ + p(x) y = q(x)',ode2:'m x″ + c x′ + k x = F(t)',
+ laplace:'L{f}(s) = ∫₀^∞ f(t) e^(−st) dt',newton:'ΣF = m a',fbd:'ΣF = 0,  ΣM = 0',moment:'M = r × F',centroid:'x̄ = ∫x dA / ∫dA',
+ kinetics:'ΣF = m a;   T₁ + U₁₂ = T₂',stress:'σ = F / A,   ε = ΔL / L',hooke:'σ = E ε',beams:'σ = M y / I',
+ mohr:'σ₁,₂ = (σx+σy)/2 ± √(((σx−σy)/2)² + τxy²)',buckling:'P_cr = π² E I / (K L)²',work:'W = ∫ F · dx',
+ ideal:'P V = n R T',firstlaw:'ΔE = Q − W',secondlaw:'dS ≥ δQ / T',pressure:'dP/dz = −ρ g',bern:'P + ½ρv² + ρgh = const',
+ momentum:'ΣF = d/dt ∫ρv dV + ∮ρv(v·n) dA',pipe:'h_L = f (L/D) v²/(2g)',dimen:'Re = ρ v D / μ',conduction:'q = −k ∇T',
+ convect:'q = h A (T_s − T_∞)',radiation:'q = ε σ A T⁴',hx:'q = U A ΔT_lm',ohm:'V = I R',rlc:'L q″ + R q′ + q/C = V(t)',
+ ac:'Z = R + jX',root:'xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)',integ:'∫ ≈ h/2 [f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ]',numode:'yₙ₊₁ = yₙ + h f(tₙ, yₙ)',
+ sdof:'ωₙ = √(k/m)',damping:'ζ = c / (2√(km))',tf:'G(s) = Y(s) / U(s)',pid:'u = Kp e + Ki ∫e dt + Kd de/dt',
+ infer:'x̄ ± t · s/√n',regress:'β = (XᵀX)⁻¹ Xᵀ y',uncert:'δf = √Σ (∂f/∂xᵢ · δxᵢ)²',gears:'N₁ / N₂ = ω₂ / ω₁',
+ kin:'v = dr/dt,   a = d²r/dt²',linapprox:'f(x) ≈ f(a) + f′(a)(x − a)',integral:'∫ₐᵇ f dx = lim Σ f(xᵢ) Δx',implicit:'dy/dx = −Fx / Fy'
+};
 
-/* Concept links are a hand-made mapping of where ideas recur. They are not from the catalog. */
-const C=[
- {id:'grad',name:'Gradient & partial derivatives',desc:'Fields that change in space: temperature in heat transfer, pressure in fluids, potential in circuits.',nodes:['MAC2313','MAS3156','EML3701','EML4123','ELEC']},
- {id:'flux',name:'Divergence, flux & line integrals',desc:'Vector-calculus tools behind conservation laws in fluids, heat flow and electric fields.',nodes:['MAS3156','EML3701','EML4123','ELEC']},
- {id:'ode',name:'Differential equations',desc:'Rates of change set up as equations: motion, vibration, control response, transient heat flow.',nodes:['MAP2302','EGN3321','EML4220','EML4312','EML4123']},
- {id:'eig',name:'Eigenvalues & linear systems',desc:'Solving many equations at once: principal stresses, natural frequencies, stability, matrix solvers.',nodes:['MAS3105','EML3500','EML4220','EML4312','EML3041']},
- {id:'fbd',name:'Free-body diagrams & equilibrium',desc:'Isolate a body, list the forces, apply Newton. Starts in Statics and runs through machine design.',nodes:['PHY2048','EGN3311','EGN3321','EML3500','EML3262','EML4501']},
- {id:'energy',name:'Conservation of energy',desc:'Work-energy in physics, the first law in thermo, Bernoulli in fluids, energy balance in heat transfer.',nodes:['PHY2048','EGN3343','EML3701','EML4123']},
- {id:'num',name:'Numerical methods',desc:'Turning equations into code: root finding, iteration, solving systems on a computer.',nodes:['EML3035','EML3041','EML3701','MAS3105']},
- {id:'proof',name:'Proof & rigor',desc:'Proof writing from Bridge to Abstract Math supports the theory in linear algebra and vector calculus.',nodes:['MGF3301','MAS3105','MAS3156']},
- {id:'stress',name:'Stress, strain & material limits',desc:'How materials respond to load, from microstructure to failure design and process choice.',nodes:['EGN3365','EML3500','EML4501','EML4325']},
- {id:'stat',name:'Statistics & uncertainty',desc:'Measurement error and data scatter in the lab courses.',nodes:['STA','EML3303','EML4302']},
- {id:'rot',name:'Rotation & oscillation',desc:'Angular motion and periodic response, from Dynamics through linkages to vibrations.',nodes:['PHY2049','EGN3321','EML3262','EML4220']},
- {id:'sys',name:'Signals & system response',desc:'Inputs and outputs of a system, from circuits to controls.',nodes:['PHY2049','ELEC','EML4312','EML4220']}
-];
+/* ---- connections: "a>b" means b builds on a. A hand-made mapping, not from the catalog. ---- */
+const EDGES=(
+ 'limit>deriv deriv>drules deriv>implicit deriv>opt deriv>linapprox limit>integral integral>ftc deriv>ftc ftc>usub usub>improper ftc>areavol '+
+ 'limit>series series>taylor series>power linapprox>taylor deriv>taylor '+
+ 'vec>lines3d lines3d>partial deriv>partial partial>gradient vec>gradient partial>chain3 drules>chain3 gradient>lagr opt>lagr '+
+ 'integral>multint polar>multint multint>jacobian vec>lineint integral>lineint gradient>lineint lineint>greens multint>greens '+
+ 'vec>div partial>div div>greens lines3d>flux multint>flux div>flux flux>greens '+
+ 'matrix>gauss matrix>vspace vspace>lintrans matrix>det det>eig lintrans>eig eig>diag vec>ortho vspace>ortho direct>vspace '+
+ 'deriv>ode1 ode1>ode2 ode2>laplace usub>laplace ode2>odesys diag>odesys eig>odesys ode1>modeling '+
+ 'logic>direct sets>direct direct>induct sets>rel logic>sets '+
+ 'vec>fbd newton>fbd fbd>moment moment>trusses fbd>trusses fbd>friction integral>centroid centroid>axial deriv>kin vec>kin kin>kinetics '+
+ 'newton>kinetics fbd>kinetics work>kinetics kin>mech mech>gears kinetics>sdof '+
+ 'fbd>stress stress>hooke hooke>axial axial>beams fbd>beams stress>mohr eig>mohr mohr>fail axial>buckling beams>buckling fail>fatigue stress>fatigue '+
+ 'bond>defect defect>heat hooke>mprops defect>mprops mprops>fail heat>forming mprops>forming mprops>machining machining>tol defect>casting tol>dfm '+
+ 'work>firstlaw props>firstlaw ideal>props firstlaw>secondlaw firstlaw>cycles secondlaw>cycles partial>props '+
+ 'integral>pressure gradient>pressure pressure>bern firstlaw>bern work>bern flux>bern bern>pipe bern>momentum flux>momentum dimen>pipe '+
+ 'firstlaw>conduction gradient>conduction modeling>conduction conduction>convect pipe>convect dimen>convect firstlaw>radiation conduction>hx convect>hx firstlaw>hx '+
+ 'ohm>rlc ode1>rlc rlc>ac ohm>opamp vec>fields lineint>fields greens>fields flux>fields ac>motors fields>motors opamp>sensors '+
+ 'ctrl>arrays arrays>algo ctrl>algo algo>root deriv>root integral>integ taylor>numode ode1>numode gauss>linsolve algo>linsolve ortho>interp interp>regress '+
+ 'linsolve>fea cadmodel>fea stress>fea '+
+ 'ode2>sdof sdof>damping sdof>modal eig>modal odesys>modal laplace>tf ode2>tf rlc>tf tf>stability stability>pid tf>pid motors>pid sensors>pid tf>freq damping>freq '+
+ 'prob>infer infer>regress ortho>regress prob>uncert infer>uncert integral>prob sensors>uncert '+
+ 'fail>design fatigue>bearings beams>bearings fail>bearings dfm>design design>proto uncert>proto fea>design'
+).split(' ').map(s=>s.split('>'));
 
+/* ---- layout ---- */
 const NS='http://www.w3.org/2000/svg';
-const byId={};N.forEach(n=>byId[n.id]=n);
-N.forEach(n=>{n.x=PX+n.c*GX;n.y=PY+n.r*GY});
-const GN={me:'BSME',math:'Math minor',sci:'Physics & chem',both:'Shared by both'};
-const GCOL={me:'#e0508a',math:'#8a5cd6',sci:'#2f9e82',both:'#e8883a'};
-
-/* which courses are done (saved in this browser only) */
-const KEY='crosslinks-bsme-math-done';
-let done=new Set();
-try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>byId[id]))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
-function toggleDone(id){done.has(id)?done.delete(id):done.add(id);save();render()}
-
+const FW=224,PW=204,PH=24,PG=5,GAP=26,HD=36,PX=20,PY=20;
 const svg=document.getElementById('svg');
-const defs=document.createElementNS(NS,'defs');
-defs.innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d3a9c0"/></marker>';
-svg.appendChild(defs);
 const root=document.createElementNS(NS,'g');svg.appendChild(root);
-const gE=document.createElementNS(NS,'g'),gC=document.createElementNS(NS,'g'),gN=document.createElementNS(NS,'g');
-root.append(gE,gC,gN);
+const gF=document.createElementNS(NS,'g'),gE=document.createElementNS(NS,'g'),gP=document.createElementNS(NS,'g');
+root.append(gF,gE,gP);
+function mk(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
 
-function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
-function pathBetween(a,b){
-  let x1,y1,x2,y2;
-  if(b.c>a.c){x1=a.x+W;y1=a.y+H/2;x2=b.x;y2=b.y+H/2;const dx=Math.max(40,(x2-x1)/2);return `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`;}
-  x1=a.x+W;y1=a.y+H/2;x2=b.x+W;y2=b.y+H/2;return `M${x1},${y1} C${x1+70},${y1} ${x2+70},${y2} ${x2},${y2}`;
+const CN={};
+let totalW=0,totalH=0,y=PY;
+ROWS.forEach(row=>{
+  let x=PX,rowH=0;
+  row.forEach(fi=>{
+    const [fname,pi,cons]=F[fi];
+    const h=HD+cons.length*(PH+PG)+8;
+    rowH=Math.max(rowH,h);
+    const g=mk('g',{class:'fam'},gF);
+    mk('rect',{class:'bx',x,y,width:FW,height:h,rx:14,fill:PAL[pi][0],'fill-opacity':.45,stroke:PAL[pi][0]},g);
+    const t=mk('text',{class:'ft',x:x+12,y:y+22,fill:PAL[pi][1]},g);t.textContent=fname;
+    cons.forEach(([id,name,cs],i)=>{
+      CN[id]={id,name,courses:cs.split(' '),fam:fi,pi,x:x+10,y:y+HD+i*(PH+PG),w:PW,h:PH,in:[],out:[]};
+    });
+    x+=FW+GAP;totalW=Math.max(totalW,x);
+  });
+  y+=rowH+GAP;
+});
+totalH=y;
+
+const edges=[];
+EDGES.forEach(([a,b])=>{
+  if(!CN[a]||!CN[b]){console.error('bad edge',a,b);return}
+  CN[a].out.push(b);CN[b].in.push(a);edges.push([a,b]);
+});
+function pathOf(a,b){
+  const A=CN[a],B=CN[b];
+  if(B.x>A.x+A.w+8){const x1=A.x+A.w,y1=A.y+PH/2,x2=B.x,y2=B.y+PH/2,d=Math.max(40,(x2-x1)/2);return `M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`}
+  if(A.x>B.x+B.w+8){const x1=A.x,y1=A.y+PH/2,x2=B.x+B.w,y2=B.y+PH/2,d=Math.max(40,(x1-x2)/2);return `M${x1},${y1} C${x1-d},${y1} ${x2+d},${y2} ${x2},${y2}`}
+  const x1=A.x+A.w,y1=A.y+PH/2,x2=B.x+B.w,y2=B.y+PH/2,d=44+Math.abs(y2-y1)*.12;
+  return `M${x1},${y1} C${x1+d},${y1} ${x2+d},${y2} ${x2},${y2}`;
 }
+const edgeEls=edges.map(([a,b])=>({a,b,el:mk('path',{class:'edge',d:pathOf(a,b)},gE)}));
 
-const edgeEls=E.map(([f,t,type,how])=>{
-  const p=mk('path',{d:pathBetween(byId[f],byId[t]),class:'edge '+(type==='co'?'co ':'')+(how==='check'?'check':''),'marker-end':'url(#ar)'},gE);
-  return {f,t,how,el:p};
+Object.values(CN).forEach(c=>{
+  const g=mk('g',{class:'pill',transform:`translate(${c.x},${c.y})`},gP);
+  mk('rect',{width:c.w,height:PH,rx:8},g);
+  const t=mk('text',{x:9,y:16},g);t.textContent=c.name;
+  g.addEventListener('click',e=>{e.stopPropagation();pick({concept:c.id})});
+  c.el=g;c.rect=g.firstChild;
 });
 
-const nodeEls={};
-N.forEach(n=>{
-  const g=mk('g',{class:'node g-'+n.g,transform:`translate(${n.x},${n.y})`},gN);
-  mk('rect',{class:'box',width:W,height:H,rx:14},g);
-  const t1=mk('text',{class:'code',x:12,y:22},g);t1.textContent=n.code;
-  const t2=mk('text',{class:'nm',x:12,y:40},g);t2.textContent=n.name;
-  const ck=mk('circle',{class:'ck',cx:W-16,cy:16,r:9},g);
-  mk('path',{class:'tick',d:`M${W-20.5},16 l3.2,3.4 l6,-7`},g);
-  ck.addEventListener('click',e=>{e.stopPropagation();toggleDone(n.id)});
-  ck.addEventListener('pointerdown',e=>e.stopPropagation());
-  g.addEventListener('click',e=>{e.stopPropagation();pick({node:n.id})});
-  nodeEls[n.id]=g;
-});
-
-let state={node:null,concept:null,group:null,check:true};
-
-function neighbors(id){
-  const pre=[],post=[];
-  E.forEach(([f,t])=>{if(t===id)pre.push(f);if(f===id)post.push(t)});
-  return {pre:[...new Set(pre)],post:[...new Set(post)]};
-}
-function conceptsOf(id){return C.filter(c=>c.nodes.includes(id))}
-function isReady(n){
-  if(done.has(n.id))return false;
-  const req=E.filter(e=>e[1]===n.id&&e[2]==='pre');
-  if(!req.length)return ['MAC2311','CHM2045','EGN3000'].includes(n.id);
-  return req.every(e=>done.has(e[0]));
-}
+/* ---- state ---- */
+const KEY='crosslinks2-done';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(k=>CR[k]))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
+let S={course:null,concept:null,q:''};
+const learned=c=>c.courses.some(k=>done.has(k));
 
 function pick(s){
-  if(s.node!==undefined){state.node=(state.node===s.node)?null:s.node;state.concept=null;}
-  if(s.concept!==undefined){state.concept=(state.concept===s.concept)?null:s.concept;state.node=null;}
-  if(s.group!==undefined){state.group=(state.group===s.group)?null:s.group;}
-  if(s.check!==undefined){state.check=s.check;}
+  if('course' in s){S.course=S.course===s.course?null:s.course;S.concept=null}
+  if('concept' in s){S.concept=S.concept===s.concept?null:s.concept;S.course=null}
   render();
 }
 
 function render(){
-  let lit=null,hot=new Set();
-  if(state.node){
-    const nb=neighbors(state.node);
-    lit=new Set([state.node,...nb.pre,...nb.post]);
-    conceptsOf(state.node).forEach(c=>c.nodes.forEach(x=>lit.add(x)));
-    E.forEach(([f,t],i)=>{if(f===state.node||t===state.node)hot.add(i)});
-  }else if(state.concept){
-    lit=new Set(C.find(c=>c.id===state.concept).nodes);
-  }else if(state.group){
-    lit=new Set(N.filter(n=>n.g===state.group||n.g==='both'&&(state.group==='me'||state.group==='math')).map(n=>n.id));
-  }
-  N.forEach(n=>{
-    const g=nodeEls[n.id];
-    g.classList.toggle('dim',!!lit&&!lit.has(n.id));
-    g.classList.toggle('sel',state.node===n.id);
-    g.classList.toggle('done',done.has(n.id));
-    g.classList.toggle('ready',isReady(n));
+  const q=S.q.trim().toLowerCase();
+  let lit=null;
+  if(S.concept){const c=CN[S.concept];lit=new Set([c.id,...c.in,...c.out])}
+  else if(S.course){lit=new Set(Object.values(CN).filter(c=>c.courses.includes(S.course)).map(c=>c.id))}
+  else if(q){lit=new Set(Object.values(CN).filter(c=>c.name.toLowerCase().includes(q)).map(c=>c.id))}
+  Object.values(CN).forEach(c=>{
+    const L=learned(c),p=PAL[c.pi];
+    c.rect.setAttribute('fill',L?p[1]:p[0]);
+    c.rect.setAttribute('stroke',p[1]);
+    c.rect.setAttribute('stroke-opacity',L?1:.45);
+    c.el.classList.toggle('learned',L);
+    c.el.classList.toggle('dim',!!lit&&!lit.has(c.id));
+    c.el.classList.toggle('sel',S.concept===c.id);
+    c.el.classList.toggle('nb',!!S.concept&&c.id!==S.concept&&lit.has(c.id));
   });
-  edgeEls.forEach((e,i)=>{
-    e.el.style.display=(!state.check&&e.how==='check')?'none':'';
-    const on=!lit||(lit.has(e.f)&&lit.has(e.t));
-    e.el.classList.toggle('dim',!on||(!!state.node&&!hot.has(i)));
-    e.el.classList.toggle('hot',hot.has(i));
+  edgeEls.forEach(({a,b,el})=>{
+    let cls='edge';
+    if(S.concept){
+      if(b===S.concept)cls+=' inn';else if(a===S.concept)cls+=' outt';else cls+=' dim';
+    }else if(lit&&lit.has(a)&&lit.has(b))cls+=' mid';
+    else if(lit)cls+=' dim';
+    el.setAttribute('class',cls);
   });
-  gC.innerHTML='';
-  let cl=[];
-  if(state.concept)cl=[C.find(c=>c.id===state.concept)];
-  else if(state.node)cl=conceptsOf(state.node);
-  cl.forEach(c=>{
-    const ns=c.nodes.map(id=>byId[id]).sort((a,b)=>a.c-b.c||a.r-b.r);
-    for(let i=0;i<ns.length-1;i++)mk('path',{d:pathBetween(ns[i],ns[i+1]),class:'cl'},gC);
-  });
-  bar();legend();panel();
+  chips();panel();
 }
 
-function bar(){
-  const el=document.getElementById('bar');el.innerHTML='';
-  [['me','BSME'],['math','Math minor'],['sci','Physics & chem']].forEach(([k,l])=>{
-    const b=document.createElement('button');b.className=state.group===k?'on':'';
-    b.innerHTML=`<span class="sw" style="background:${GCOL[k]}"></span>${l}`;
-    b.onclick=()=>pick({group:k});el.appendChild(b);
-  });
-  const t=document.createElement('button');t.className=state.check?'on':'';
-  t.textContent=state.check?'Orange lines: shown':'Orange lines: hidden';
-  t.onclick=()=>pick({check:!state.check});el.appendChild(t);
-  const sp=document.createElement('span');sp.className='spacer';el.appendChild(sp);
-  [['−',()=>zoom(1/1.25)],['+',()=>zoom(1.25)],['Fit',fit]].forEach(([l,f])=>{
-    const b=document.createElement('button');b.textContent=l;b.onclick=f;el.appendChild(b);
+function chips(){
+  const el=document.getElementById('chips');el.innerHTML='';
+  const all=document.createElement('span');all.className='chip'+(!S.course?' on':'');all.innerHTML='<span class="nm">All</span>';
+  all.onclick=()=>{S.course=null;S.concept=null;render()};el.appendChild(all);
+  Object.keys(CR).forEach(k=>{
+    const s=document.createElement('span');
+    s.className='chip'+(S.course===k?' on':'')+(done.has(k)?' done':'');
+    s.title=CR[k][1];
+    s.innerHTML=`<span class="nm">${CR[k][0]}</span><span class="tk" title="Mark as finished">✓</span>`;
+    s.querySelector('.nm').onclick=()=>pick({course:k});
+    s.querySelector('.tk').onclick=e=>{e.stopPropagation();done.has(k)?done.delete(k):done.add(k);save();render()};
+    el.appendChild(s);
   });
 }
 
-function legend(){
-  const el=document.querySelector('.legend');
-  const sw=(k)=>`<i style="background:var(--l);border:2px solid var(--b)" class="g-${k}"></i>`;
-  el.innerHTML=
-   `<span>${sw('me')}BSME</span><span>${sw('math')}Math minor</span><span>${sw('sci')}Physics &amp; chem</span><span>${sw('both')}Counts for both</span>`+
-   `<span><i style="background:#e0508a"></i>Darker = done</span>`+
-   `<span><i style="border:2px dashed #e0508a;background:#fff"></i>Dashed outline = ready to take</span>`+
-   `<span>Solid line = prerequisite · dashed = pre/co-req</span>`+
-   `<span style="color:#d98a1f">Orange line = read from the chart, double-check</span>`+
-   `<span style="color:#d63a7a">Pink dots = concept link</span>`;
+function cardOf(id,rel,cls){
+  const s=document.createElement('span');s.className='mini '+cls;
+  s.innerHTML=`${CN[id].name}<small>${rel}</small>`;s.onclick=()=>pick({concept:id});return s;
 }
-
-function chip(label,fn){const s=document.createElement('span');s.className='chip';s.textContent=label;s.onclick=fn;return s}
-
+function pill(label,fn){const s=document.createElement('span');s.className='pillc';s.textContent=label;s.onclick=fn;return s}
+function box(title,items,emptyText){
+  const p=document.getElementById('panel');
+  p.insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
+  const d=document.createElement('div');d.className='chipbox';
+  if(!items.length)d.innerHTML=`<span class="mute">${emptyText||'Nothing drawn'}</span>`;
+  items.forEach(i=>d.appendChild(i));p.appendChild(d);
+}
 function panel(){
   const p=document.getElementById('panel');p.innerHTML='';
-  if(state.node){
-    const n=byId[state.node],nb=neighbors(n.id),d=done.has(n.id);
-    p.insertAdjacentHTML('beforeend',`<h2>${n.code}</h2><div>${n.name}</div><div class="mute">${n.hrs} hrs · ${GN[n.g]} · ${d?'done ✓':(isReady(n)?'ready to take':'not done yet')}</div>`);
-    const b=document.createElement('button');b.className='big'+(d?' undo':'');b.textContent=d?'Undo done':'Mark as done ✓';b.onclick=()=>toggleDone(n.id);p.appendChild(b);
-    if(n.note)p.insertAdjacentHTML('beforeend',`<p>${n.note}</p>`);
-    const sec=(title,ids)=>{p.insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);const dv=document.createElement('div');dv.className='chips';
-      if(!ids.length)dv.innerHTML='<span class="mute">None drawn</span>';
-      ids.forEach(i=>dv.appendChild(chip(byId[i].code,()=>pick({node:i}))));p.appendChild(dv)};
-    sec('Needs',nb.pre);sec('Leads to',nb.post);
-    p.insertAdjacentHTML('beforeend','<h3>Recurring concepts</h3>');
-    const dv=document.createElement('div');dv.className='chips';
-    const cs=conceptsOf(n.id);if(!cs.length)dv.innerHTML='<span class="mute">None mapped</span>';
-    cs.forEach(c=>dv.appendChild(chip(c.name,()=>pick({concept:c.id}))));p.appendChild(dv);
-  }else if(state.concept){
-    const c=C.find(x=>x.id===state.concept);
-    p.insertAdjacentHTML('beforeend',`<h2>${c.name}</h2><p>${c.desc}</p><h3>Shows up in</h3>`);
-    const dv=document.createElement('div');dv.className='chips';
-    c.nodes.forEach(i=>dv.appendChild(chip(byId[i].code,()=>pick({node:i}))));p.appendChild(dv);
-    p.insertAdjacentHTML('beforeend','<p class="mute">Concept links are a hand-made mapping, not from the catalog.</p>');
+  const nC=Object.keys(CN).length;
+  if(S.concept){
+    const c=CN[S.concept],fam=F[c.fam];
+    p.insertAdjacentHTML('beforeend',`<div class="fam-tag" style="color:${PAL[c.pi][1]}">${fam[0]}</div><h2>${c.name}</h2>`);
+    if(learned(c))p.insertAdjacentHTML('beforeend','<div class="mute">Covered by a course you finished ✓</div>');
+    box('Taught in',c.courses.map(k=>pill(CR[k][0],()=>pick({course:k}))));
+    p.insertAdjacentHTML('beforeend',`<p>${DESC[c.id]||''}</p>`);
+    if(FORM[c.id])p.insertAdjacentHTML('beforeend',`<h3>Key formula</h3><div class="formula">${FORM[c.id]}</div>`);
+    p.insertAdjacentHTML('beforeend','<h3>Connects to</h3>');
+    const d=document.createElement('div');d.className='chipbox';
+    c.in.forEach(i=>d.appendChild(cardOf(i,'builds on','in')));
+    c.out.forEach(i=>d.appendChild(cardOf(i,'used in','out')));
+    if(!c.in.length&&!c.out.length)d.innerHTML='<span class="mute">Nothing drawn</span>';
+    p.appendChild(d);
+    p.insertAdjacentHTML('beforeend','<p class="mute">Blue lines and left bars come in from what this builds on. Green ones go out to what uses it.</p>');
+  }else if(S.course){
+    const k=S.course,cs=Object.values(CN).filter(c=>c.courses.includes(k));
+    p.insertAdjacentHTML('beforeend',`<h2>${CR[k][0]}</h2><div class="mute">${CR[k][1]} · ${cs.length} concepts</div>`);
+    const b=document.createElement('button');b.style.marginTop='8px';b.textContent=done.has(k)?'Undo finished':'Mark as finished ✓';
+    b.onclick=()=>{done.has(k)?done.delete(k):done.add(k);save();render()};p.appendChild(b);
+    box('Concepts in this course',cs.map(c=>pill(c.name,()=>pick({concept:c.id}))));
+    p.insertAdjacentHTML('beforeend','<p class="mute">Typical topics for this course, not an official syllabus. Check your own syllabus for what your professor covers.</p>');
   }else{
-    const tot=N.reduce((a,n)=>a+n.hrs,0),dh=N.filter(n=>done.has(n.id)).reduce((a,n)=>a+n.hrs,0);
-    p.insertAdjacentHTML('beforeend',`<h2>Your progress</h2>
-      <div><b>${done.size}</b> of ${N.length} boxes · <b>${dh}</b> of ${tot} hrs</div>
-      <div class="prog"><b style="width:${Math.round(100*dh/tot)}%"></b></div>
-      <p class="mute">Tick the circle on a course when you finish it. Your picks are saved in this browser only, nobody else sees them.</p>`);
-    const rb=document.createElement('button');rb.textContent='Reset my courses';
-    rb.onclick=()=>{done.clear();save();render()};p.appendChild(rb);
-    p.insertAdjacentHTML('beforeend','<h3>Concepts</h3>');
-    const dv=document.createElement('div');dv.className='chips';
-    C.forEach(c=>dv.appendChild(chip(c.name,()=>pick({concept:c.id}))));p.appendChild(dv);
-    p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Courses and prerequisite lines: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026). Minor: USF Math minor core list. Gen-ed boxes are left off. The catalog is the official source.</p>');
+    const cov=Object.values(CN).filter(learned).length;
+    p.insertAdjacentHTML('beforeend',`<h2>How to read the map</h2>
+     <p>${nC} concepts and ${edges.length} connections. Each color is a topic family; a line means one idea is used to build, evaluate, or apply the other.</p>
+     <p>Pick a course above to light up its topics, then click any concept to follow its lines back to the math it depends on and forward to everywhere it is used.</p>
+     <h3>Your progress</h3>
+     <div><b>${done.size}</b> of ${Object.keys(CR).length} courses finished · <b>${cov}</b> of ${nC} concepts covered</div>
+     <div class="prog"><b style="width:${Math.round(100*cov/nC)}%"></b></div>
+     <p class="mute">Tick the ✓ on a course chip when you finish it. Covered concepts turn dark. Your picks are saved in this browser only.</p>`);
+    const rb=document.createElement('button');rb.textContent='Reset my courses';rb.onclick=()=>{done.clear();save();render()};p.appendChild(rb);
+    p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Course list and prerequisites: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026), and the USF Math minor core list. Concepts, descriptions and connections are a hand-made mapping of typical course content, not from the catalog or a syllabus. Gen-ed courses are left off.</p>');
   }
 }
 
-/* pan & zoom */
+/* ---- pan & zoom ---- */
 let tx=0,ty=0,k=1;
-function apply(){root.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`)}
-function zoom(f,cx,cy){
-  const r=svg.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
-  const nk=Math.min(2.5,Math.max(.3,k*f));f=nk/k;
-  tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply();
-}
-function fit(){
-  const r=svg.getBoundingClientRect();
-  const w=PX*2+7*GX+W,h=PY*2+7*GY+H;
-  k=Math.min(r.width/w,r.height/h,1.2);tx=(r.width-w*k)/2;ty=(r.height-h*k)/2;apply();
-}
+const apply=()=>root.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);
+function zoom(f,cx,cy){const r=svg.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const nk=Math.min(2.6,Math.max(.3,k*f));f=nk/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply()}
+function fit(){const r=svg.getBoundingClientRect();k=Math.min(r.width/totalW,r.height/totalH,1.3);tx=(r.width-totalW*k)/2;ty=(r.height-totalH*k)/2;apply()}
 let drag=null;
 svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx,ty,moved:false,id:e.pointerId}});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;svg.setPointerCapture(drag.id);svg.classList.add('drag')}
   if(!drag.moved)return;tx=drag.tx+dx;ty=drag.ty+dy;apply()});
-svg.addEventListener('pointerup',()=>{svg.classList.remove('drag');if(drag&&!drag.moved&&(state.node||state.concept)){state.node=null;state.concept=null;render()}drag=null});
+svg.addEventListener('pointerup',()=>{svg.classList.remove('drag');if(drag&&!drag.moved&&(S.concept||S.course)){S.concept=null;S.course=null;render()}drag=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.1:1/1.1,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.getElementById('zi').onclick=()=>zoom(1.25);
+document.getElementById('zo').onclick=()=>zoom(1/1.25);
+document.getElementById('zf').onclick=fit;
+document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value;if(S.q){S.course=null;S.concept=null}render()});
 window.addEventListener('resize',fit);
 
 render();fit();
