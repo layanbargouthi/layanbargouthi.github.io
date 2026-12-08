@@ -159,8 +159,13 @@ const CR={
  FL:['Fluid Systems','EML 3701'],MF:['Mechanical Manufacturing Processes','EML 4325'],KD:['Kinematics and Dynamics of Machinery','EML 3262'],
  STA:['Introductory Statistics I','STA 2023'],EL:['Electrical Systems I','EGN 3373'],ML:['Measurements Lab','EML 3303'],
  L2:['Mechanical Engineering Laboratory II','EML 4302'],CT:['Mechanical Controls','EML 4312'],VB:['Vibrations','EML 4220'],
- HT:['Heat Transfer','EML 4123'],MD:['Machine Design','EML 4501'],CP1:['Capstone Design I','EML 4550'],CP2:['Capstone Design II','EML 4551']
+ HT:['Heat Transfer','EML 4123'],TP:['Topology','Math elective'],P1L:['General Physics I Lab','PHY 2048L'],P2L:['General Physics II Lab','PHY 2049L'],
+ CHL:['General Chemistry I Lab','CHM 2045L'],FE:['Foundations of Engineering','EGN 3000'],FEL:['Foundations of Engineering Lab','EGN 3000L'],
+ MD:['Machine Design','EML 4501'],CP1:['Capstone Design I','EML 4550'],CP2:['Capstone Design II','EML 4551']
 };
+
+/* classes whose contents I had to assume */
+const ASSUMED=new Set(['TP','P1L','P2L','CHL','FE','FEL']);
 
 /* ---- topic families: [name, palette index, [id, concept, courses]] ---- */
 const PAL=[['#dbe7ff','#4a74d1'],['#d5eefa','#2f8fb8'],['#f8edc8','#b0801a'],['#e7defa','#7a5cc8'],['#d5f1e2','#2f9e6a'],
@@ -181,6 +186,10 @@ const F=[
 ['Proof & logic',8,[
  ['logic','Logic & quantifiers','BR'],['sets','Sets & functions','BR LA'],['rel','Relations & equivalence','BR'],
  ['direct','Contradiction, cases & contrapositive','BR LA VC'],['induct','Induction','BR']]],
+['Topology',3,[
+ ['topspace','Topological spaces & open sets','TP'],['tbasis','Bases & subspace topology','TP'],['tclosure','Closure, interior & boundary','TP'],
+ ['tcont','Continuity & homeomorphisms','TP'],['tprod','Product topology','TP'],['tmetric','Metric spaces','TP'],
+ ['tconn','Connectedness','TP'],['tcompact','Compactness','TP'],['tsep','Hausdorff & separation axioms','TP'],['tquot','Quotient spaces','TP']]],
 ['Partial derivatives',4,[
  ['partial','Partial derivatives','C3 TH HT'],['gradient','Gradient & directional derivative','C3 VC HT FL'],
  ['chain3','Multivariable chain rule','C3 TH'],['lagr','Lagrange multipliers','C3 VC']]],
@@ -196,9 +205,9 @@ const F=[
  ['ode1','First-order ODEs','DE HT'],['ode2','Second-order linear ODEs','DE DY VB CT'],['laplace','Laplace transforms','DE CT EL'],
  ['odesys','Systems of ODEs','DE CT VB'],['modeling','Modeling with ODEs','DE HT EL']]],
 ['Statics & dynamics of bodies',9,[
- ['newton',"Newton's laws",'P1 DY'],['fbd','Free-body diagrams & equilibrium','ST DY MS KD MD'],['moment','Moments & couples','ST MD'],
+ ['newton',"Newton's laws",'P1 DY P1L'],['fbd','Free-body diagrams & equilibrium','ST DY MS KD MD'],['moment','Moments & couples','ST MD'],
  ['trusses','Trusses & frames','ST'],['friction','Friction','ST P1 DY'],['centroid','Centroids & moments of inertia','ST MS DY'],
- ['kin','Kinematics of particles & bodies','DY KD'],['kinetics','Force, energy & momentum methods','DY KD P1'],['mech','Linkages & degrees of freedom','KD']]],
+ ['kin','Kinematics of particles & bodies','DY KD P1L'],['kinetics','Force, energy & momentum methods','DY KD P1'],['mech','Linkages & degrees of freedom','KD']]],
 ['Strength of materials',10,[
  ['stress','Stress & strain','MS MT MD'],['hooke',"Hooke's law & elasticity",'MT MS'],['axial','Axial, torsion & bending','MS MD'],
  ['beams','Beam diagrams & deflection','MS MD'],['mohr',"Mohr's circle & principal stress",'MS MD'],['buckling','Buckling','MS'],
@@ -208,30 +217,30 @@ const F=[
  ['heat','Heat treatment & microstructure','MT MF'],['forming','Forming: rolling, forging, extrusion','MF'],['machining','Machining mechanics','MF'],
  ['casting','Casting & welding','MF'],['tol','Tolerances & process planning','MF CAD MD']]],
 ['Energy & thermodynamics',12,[
- ['work','Work & energy','P1 TH'],['props','Properties & property tables','TH CH'],['ideal','Ideal gas','CH TH'],
+ ['work','Work & energy','P1 TH P1L'],['props','Properties & property tables','TH CH'],['ideal','Ideal gas','CH TH CHL'],
  ['firstlaw','First law & energy balance','TH FL HT'],['secondlaw','Second law & entropy','TH'],['cycles','Power & refrigeration cycles','TH'],
- ['stoich','Stoichiometry & reactions','CH']]],
+ ['stoich','Stoichiometry & reactions','CH CHL']]],
 ['Design',18,[
- ['design','Design process & requirements','CP1 CP2 MD'],['gears','Gears, cams & drivetrains','KD MD'],['bearings','Shafts, bearings & fasteners','MD'],
- ['dfm','Design for manufacturing','MF CP1 MD'],['proto','Prototyping, testing & reports','CP2 L2']]],
+ ['design','Design process & requirements','CP1 CP2 MD FE'],['gears','Gears, cams & drivetrains','KD MD'],['bearings','Shafts, bearings & fasteners','MD'],
+ ['dfm','Design for manufacturing','MF CP1 MD'],['proto','Prototyping, testing & reports','CP2 L2 FEL']]],
 ['Fluids & heat transfer',13,[
  ['pressure','Pressure & hydrostatics','FL'],['bern','Bernoulli & mass conservation','FL'],['momentum','Control-volume momentum','FL'],
- ['pipe','Pipe flow & losses','FL'],['dimen','Dimensional analysis','FL L2'],['conduction',"Conduction & Fourier's law",'HT'],
+ ['pipe','Pipe flow & losses','FL'],['dimen','Dimensional analysis','FL L2 FE'],['conduction',"Conduction & Fourier's law",'HT'],
  ['convect','Convection & boundary layers','HT FL'],['radiation','Radiation','HT'],['hx','Heat exchangers','HT TH']]],
 ['Electricity & circuits',14,[
- ['ohm',"Ohm's & Kirchhoff's laws",'EL P2'],['rlc','RC, RL & RLC circuits','EL DE CT'],['opamp','Op-amps','EL'],
- ['ac','AC & phasors','EL P2'],['motors','Motors & actuators','EL CT'],['fields','Electric & magnetic fields','P2 VC']]],
+ ['ohm',"Ohm's & Kirchhoff's laws",'EL P2 P2L'],['rlc','RC, RL & RLC circuits','EL DE CT P2L'],['opamp','Op-amps','EL'],
+ ['ac','AC & phasors','EL P2'],['motors','Motors & actuators','EL CT'],['fields','Electric & magnetic fields','P2 VC P2L']]],
 ['Computing & numerics',15,[
  ['ctrl','Variables, loops & functions','PR'],['arrays','Arrays, pointers & memory','PR'],['algo','Algorithms & debugging','PR CM'],
  ['root','Root finding','CM FL'],['interp','Interpolation & curve fitting','CM STA'],['integ','Numerical integration','CM'],
- ['numode','Numerical ODE solvers','CM DE'],['linsolve','Numerical linear systems','CM LA'],['cadmodel','Parametric CAD & assemblies','CAD'],
+ ['numode','Numerical ODE solvers','CM DE'],['linsolve','Numerical linear systems','CM LA'],['cadmodel','Parametric CAD & assemblies','CAD FEL'],
  ['fea','Finite element basics','CAD MD']]],
 ['Controls & vibrations',16,[
  ['sdof','Single-DOF vibration','VB DY'],['damping','Damping & resonance','VB CT'],['modal','Natural frequencies & modes','VB'],
  ['tf','Transfer functions','CT'],['stability','Stability & poles','CT'],['pid','Feedback & PID control','CT'],['freq','Frequency response','CT VB']]],
 ['Statistics & measurement',17,[
- ['prob','Probability & distributions','STA'],['infer','Estimation & confidence intervals','STA L2'],['regress','Regression','STA ML L2'],
- ['uncert','Measurement uncertainty','ML L2'],['sensors','Sensors & data acquisition','ML EL CT']]]
+ ['prob','Probability & distributions','STA'],['infer','Estimation & confidence intervals','STA L2'],['regress','Regression','STA ML L2 P1L'],
+ ['uncert','Measurement uncertainty','ML L2 P1L P2L CHL'],['sensors','Sensors & data acquisition','ML EL CT P2L FEL']]]
 ];
 const ROWS=[[0,1,2,3,4],[5,6,7,8],[9,10,11,12,13],[14,15,16,17,18]];
 
@@ -355,7 +364,17 @@ const DESC={
  infer:'Estimating a population value from a sample, with a measure of confidence.',
  regress:'Fitting a model to data by least squares.',
  uncert:'Quantifying measurement error and how it propagates into results.',
- sensors:'Converting physical quantities to signals and recording them.'
+ sensors:'Converting physical quantities to signals and recording them.',
+ topspace:'A set with a chosen collection of open sets; the most general setting for talking about nearness.',
+ tbasis:'Building a topology from a small family of open sets, and restricting it to a subset.',
+ tclosure:'The smallest closed set containing a set, its largest open part, and its edge.',
+ tcont:'A map is continuous when preimages of open sets are open; a homeomorphism is a continuous map with a continuous inverse.',
+ tprod:'The standard topology on a product of spaces, built from products of open sets.',
+ tmetric:'Spaces with a distance function; the setting where epsilon-delta ideas generalize.',
+ tconn:'A space that cannot be split into two disjoint open pieces; path-connectedness.',
+ tcompact:'A space where every open cover has a finite subcover; the generalization of closed and bounded.',
+ tsep:'Axioms that let you separate points by open sets, such as Hausdorff.',
+ tquot:'Gluing points of a space together to build new spaces like the circle or the torus.'
 };
 const FORM={
  deriv:'f′(x) = lim[h→0] (f(x+h) − f(x)) / h',ftc:'∫ₐᵇ F′(x) dx = F(b) − F(a)',taylor:'f(x) = Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!',
@@ -371,7 +390,8 @@ const FORM={
  ac:'Z = R + jX',root:'xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)',integ:'∫ ≈ h/2 [f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ]',numode:'yₙ₊₁ = yₙ + h f(tₙ, yₙ)',
  sdof:'ωₙ = √(k/m)',damping:'ζ = c / (2√(km))',tf:'G(s) = Y(s) / U(s)',pid:'u = Kp e + Ki ∫e dt + Kd de/dt',
  infer:'x̄ ± t · s/√n',regress:'β = (XᵀX)⁻¹ Xᵀ y',uncert:'δf = √Σ (∂f/∂xᵢ · δxᵢ)²',gears:'N₁ / N₂ = ω₂ / ω₁',
- kin:'v = dr/dt,   a = d²r/dt²',linapprox:'f(x) ≈ f(a) + f′(a)(x − a)',integral:'∫ₐᵇ f dx = lim Σ f(xᵢ) Δx',implicit:'dy/dx = −Fx / Fy'
+ kin:'v = dr/dt,   a = d²r/dt²',
+ topspace:'∅, X ∈ τ;  unions and finite intersections of open sets are open',tcont:'f⁻¹(V) is open for every open V',tcompact:'every open cover has a finite subcover',tmetric:'d(x,z) ≤ d(x,y) + d(y,z)',tprod:'basis: U × V with U, V open',linapprox:'f(x) ≈ f(a) + f′(a)(x − a)',integral:'∫ₐᵇ f dx = lim Σ f(xᵢ) Δx',implicit:'dy/dx = −Fx / Fy'
 };
 
 /* ---- connections: "a>b" means b builds on a. A hand-made mapping, not from the catalog. ---- */
@@ -396,6 +416,7 @@ const EDGES=(
  'linsolve>fea cadmodel>fea stress>fea '+
  'ode2>sdof sdof>damping sdof>modal eig>modal odesys>modal laplace>tf ode2>tf rlc>tf tf>stability stability>pid tf>pid motors>pid sensors>pid tf>freq damping>freq '+
  'prob>infer infer>regress ortho>regress prob>uncert infer>uncert integral>prob sensors>uncert '+
+ 'sets>topspace direct>topspace tmetric>topspace limit>tmetric limit>tcont topspace>tbasis topspace>tclosure topspace>tcont tbasis>tprod topspace>tconn tcont>tconn topspace>tsep topspace>tcompact tcont>tcompact tsep>tcompact tcont>tquot '+
  'fail>design fatigue>bearings beams>bearings fail>bearings dfm>design design>proto uncert>proto fea>design'
 ).split(' ').map(s=>s.split('>'));
 
@@ -417,9 +438,9 @@ EDGES.forEach(([a,b])=>{
 });
 
 /* rough order the classes are taken in (used to pick which earlier class a link comes from) */
-const ORDER=['C1','CH','P1','C2','P2','C3','BR','DE','LA','VC','ST','PR','TH','MT','DY','MS','CAD','STA','EL','CM','FL','KD','MF','ML','HT','VB','CT','L2','MD','CP1','CP2'];
+const ORDER=['C1','CH','CHL','FE','FEL','P1','P1L','C2','P2','P2L','C3','BR','DE','LA','VC','TP','ST','PR','TH','MT','DY','MS','CAD','STA','EL','CM','FL','KD','MF','ML','HT','VB','CT','L2','MD','CP1','CP2'];
 const ORD={};ORDER.forEach((k,i)=>ORD[k]=i);
-const GRID=[['C1','C2','C3','BR','LA','VC'],['DE','P1','P2','CH','PR','STA'],['CAD','CM','ST','DY','MS','MT'],['TH','FL','HT','KD','MF','EL'],['ML','CT','VB','L2','MD','CP1','CP2']];
+const GRID=[['C1','C2','C3','BR','LA','VC','TP'],['DE','P1','P1L','P2','P2L','CH','CHL'],['FE','FEL','PR','STA','CAD','CM','ST'],['DY','MS','MT','TH','FL','HT','KD'],['MF','EL','ML','CT','VB','L2','MD'],['CP1','CP2']];
 const byCourse={};Object.keys(CR).forEach(k=>byCourse[k]=[]);
 Object.values(CN).forEach(c=>c.courses.forEach(k=>byCourse[k].push(c)));
 
@@ -436,7 +457,7 @@ GRID.forEach(row=>{
     const words=CR[k][0].split(' '),lines=[''];
     words.forEach(w=>{const L=lines[lines.length-1];if((L+' '+w).trim().length>25&&L)lines.push(w);else lines[lines.length-1]=(L+' '+w).trim()});
     lines.slice(0,2).forEach((ln,li)=>{const t=mk('text',{class:'ft',x:x+12,y:y+20+li*15,fill:COL[k].d},g);t.textContent=ln});
-    const t2=mk('text',{class:'fc',x:x+12,y:y+(lines.length>1?50:36)},g);t2.textContent=CR[k][1];
+    const t2=mk('text',{class:'fc',x:x+12,y:y+(lines.length>1?50:36)},g);t2.textContent=CR[k][1]+(ASSUMED.has(k)?' · assumed contents':'');
     list.forEach((c,i)=>{
       const inst={cid:c.id,k,key:c.id+'@'+k,x:x+10,y:y+HD+i*(PH+PG),w:PW,h:PH};
       c.inst[k]=inst;INST.push(inst);
@@ -597,7 +618,7 @@ function panel(){
     const b=document.createElement('button');b.style.marginTop='8px';b.textContent=done.has(k)?'Undo finished':'Mark as finished ✓';
     b.onclick=()=>{done.has(k)?done.delete(k):done.add(k);save();render()};p.appendChild(b);
     box('Concepts in this course',cs.map(c=>pill(c.name,()=>pick({concept:c.id}))));
-    p.insertAdjacentHTML('beforeend','<p class="mute">Typical topics for this course, not an official syllabus. Check your own syllabus for what your professor covers.</p>');
+    p.insertAdjacentHTML('beforeend','<p class="mute">'+(ASSUMED.has(k)?'I could not find what this class covers, so these topics are my assumption of a typical version. ':'Typical topics for this class. ')+'It is not an official syllabus, so check yours for what your professor covers.</p>');
   }else{
     const cov=Object.values(CN).filter(learned).length;
     p.insertAdjacentHTML('beforeend',`<h2>How to read the map</h2>
