@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Crosslinks: BSME + Math Minor</title>
 <style>
 :root{--ink:#4a3a44;--mute:#937a87;--line:#f2d3de;--bg:#fff4f7;--panel:#fff;--accent:#cc6c8f;--out:#3a9d8f}
@@ -149,15 +150,16 @@ aside p{margin:8px 0}
 <script>
 /* ---- courses: key -> [short name, catalog code] ---- */
 const CR={
- C1:['Calc I','MAC 2311'],C2:['Calc II','MAC 2312'],C3:['Calc III','MAC 2313'],
- BR:['Bridge to Proofs','MGF 3301'],LA:['Linear Algebra','MAS 3105'],VC:['Vector Calculus','MAS 3156'],
- DE:['Diff Eq','EGN 3433 / MAP 2302'],P1:['Physics I','PHY 2048'],P2:['Physics II','PHY 2049'],CH:['Chemistry I','CHM 2045'],
- TH:['Thermo I','EGN 3343'],MT:['Materials I','EGN 3365'],ST:['Statics','EGN 3311'],MS:['Mech. of Solids','EML 3500'],
- DY:['Dynamics','EGN 3321'],CAD:['CAD','EML 3022'],PR:['Programming','EML 3035'],CM:['Comp. Methods','EML 3041'],
- FL:['Fluid Systems','EML 3701'],MF:['Mfg Processes','EML 4325'],KD:['Kinematics of Machinery','EML 3262'],
- STA:['Statistics','EGN 2440 / STA 2023'],EL:['Electrical Systems','EML 3390 / EGN 3373'],ML:['Measurements Lab','EML 3303'],
- L2:['ME Lab II','EML 4302'],CT:['Controls','EML 4312'],VB:['Vibrations','EML 4220'],HT:['Heat Transfer','EML 4123'],
- MD:['Machine Design','EML 4501'],CP:['Capstone','EML 4550 / 4551']
+ C1:['Calculus I','MAC 2311'],C2:['Calculus II','MAC 2312'],C3:['Calculus III','MAC 2313'],
+ BR:['Bridge to Abstract Mathematics','MGF 3301'],LA:['Linear Algebra','MAS 3105'],VC:['Vector Calculus','MAS 3156'],
+ DE:['Differential Equations','MAP 2302'],P1:['General Physics I (Calculus Based)','PHY 2048'],P2:['General Physics II (Calculus Based)','PHY 2049'],
+ CH:['General Chemistry I','CHM 2045'],TH:['Thermodynamics I','EGN 3343'],MT:['Materials Engineering I','EGN 3365'],
+ ST:['Statics','EGN 3311'],MS:['Mechanics of Solids','EML 3500'],DY:['Dynamics','EGN 3321'],
+ CAD:['Computer Aided Design & Engineering','EML 3022'],PR:['Programming Concepts','EML 3035'],CM:['Computational Methods','EML 3041'],
+ FL:['Fluid Systems','EML 3701'],MF:['Mechanical Manufacturing Processes','EML 4325'],KD:['Kinematics and Dynamics of Machinery','EML 3262'],
+ STA:['Introductory Statistics I','STA 2023'],EL:['Electrical Systems I','EGN 3373'],ML:['Measurements Lab','EML 3303'],
+ L2:['Mechanical Engineering Laboratory II','EML 4302'],CT:['Mechanical Controls','EML 4312'],VB:['Vibrations','EML 4220'],
+ HT:['Heat Transfer','EML 4123'],MD:['Machine Design','EML 4501'],CP1:['Capstone Design I','EML 4550'],CP2:['Capstone Design II','EML 4551']
 };
 
 /* ---- topic families: [name, palette index, [id, concept, courses]] ---- */
@@ -210,8 +212,8 @@ const F=[
  ['firstlaw','First law & energy balance','TH FL HT'],['secondlaw','Second law & entropy','TH'],['cycles','Power & refrigeration cycles','TH'],
  ['stoich','Stoichiometry & reactions','CH']]],
 ['Design',18,[
- ['design','Design process & requirements','CP MD'],['gears','Gears, cams & drivetrains','KD MD'],['bearings','Shafts, bearings & fasteners','MD'],
- ['dfm','Design for manufacturing','MF CP MD'],['proto','Prototyping, testing & reports','CP L2']]],
+ ['design','Design process & requirements','CP1 CP2 MD'],['gears','Gears, cams & drivetrains','KD MD'],['bearings','Shafts, bearings & fasteners','MD'],
+ ['dfm','Design for manufacturing','MF CP1 MD'],['proto','Prototyping, testing & reports','CP2 L2']]],
 ['Fluids & heat transfer',13,[
  ['pressure','Pressure & hydrostatics','FL'],['bern','Bernoulli & mass conservation','FL'],['momentum','Control-volume momentum','FL'],
  ['pipe','Pipe flow & losses','FL'],['dimen','Dimensional analysis','FL L2'],['conduction',"Conduction & Fourier's law",'HT'],
@@ -399,7 +401,7 @@ const EDGES=(
 
 /* ---- layout: every class is its own box ---- */
 const NS='http://www.w3.org/2000/svg';
-const FW=224,PW=204,PH=24,PG=5,GAP=26,HD=46,PX=20,PY=20;
+const FW=224,PW=204,PH=24,PG=5,GAP=26,HD=58,PX=20,PY=20;
 const svg=document.getElementById('svg');
 const root=document.createElementNS(NS,'g');svg.appendChild(root);
 const gB=document.createElementNS(NS,'g'),gE=document.createElementNS(NS,'g'),gP=document.createElementNS(NS,'g');
@@ -415,9 +417,9 @@ EDGES.forEach(([a,b])=>{
 });
 
 /* rough order the classes are taken in (used to pick which earlier class a link comes from) */
-const ORDER=['C1','CH','P1','C2','P2','C3','BR','DE','LA','VC','ST','PR','TH','MT','DY','MS','CAD','STA','EL','CM','FL','KD','MF','ML','HT','VB','CT','L2','MD','CP'];
+const ORDER=['C1','CH','P1','C2','P2','C3','BR','DE','LA','VC','ST','PR','TH','MT','DY','MS','CAD','STA','EL','CM','FL','KD','MF','ML','HT','VB','CT','L2','MD','CP1','CP2'];
 const ORD={};ORDER.forEach((k,i)=>ORD[k]=i);
-const GRID=[['C1','C2','C3','BR','LA','VC'],['DE','P1','P2','CH','PR','STA'],['CAD','CM','ST','DY','MS','MT'],['TH','FL','HT','KD','MF','EL'],['ML','CT','VB','L2','MD','CP']];
+const GRID=[['C1','C2','C3','BR','LA','VC'],['DE','P1','P2','CH','PR','STA'],['CAD','CM','ST','DY','MS','MT'],['TH','FL','HT','KD','MF','EL'],['ML','CT','VB','L2','MD','CP1','CP2']];
 const byCourse={};Object.keys(CR).forEach(k=>byCourse[k]=[]);
 Object.values(CN).forEach(c=>c.courses.forEach(k=>byCourse[k].push(c)));
 
@@ -431,8 +433,10 @@ GRID.forEach(row=>{
     rowH=Math.max(rowH,h);
     const g=mk('g',{class:'fam'},gB);BOX[k]=g;
     mk('rect',{class:'bx',x,y,width:FW,height:h,rx:16,fill:COL[k].bg,'fill-opacity':.85,stroke:COL[k].l},g);
-    const t=mk('text',{class:'ft',x:x+12,y:y+20,fill:COL[k].d},g);t.textContent=CR[k][0];
-    const t2=mk('text',{class:'fc',x:x+12,y:y+35},g);t2.textContent=CR[k][1];
+    const words=CR[k][0].split(' '),lines=[''];
+    words.forEach(w=>{const L=lines[lines.length-1];if((L+' '+w).trim().length>25&&L)lines.push(w);else lines[lines.length-1]=(L+' '+w).trim()});
+    lines.slice(0,2).forEach((ln,li)=>{const t=mk('text',{class:'ft',x:x+12,y:y+20+li*15,fill:COL[k].d},g);t.textContent=ln});
+    const t2=mk('text',{class:'fc',x:x+12,y:y+(lines.length>1?50:36)},g);t2.textContent=CR[k][1];
     list.forEach((c,i)=>{
       const inst={cid:c.id,k,key:c.id+'@'+k,x:x+10,y:y+HD+i*(PH+PG),w:PW,h:PH};
       c.inst[k]=inst;INST.push(inst);
