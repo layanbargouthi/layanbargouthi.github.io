@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crosslinks: BSME + Math Minor</title>
+<style>
+:root{
+  --ink:#4b2740;--mute:#97708a;--line:#f3c9dc;--edge:#d3a9c0;--accent:#e0508a;--soft:#fff5fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 ui-rounded,"Nunito","Quicksand","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,#fff0f6 0%,#f6eeff 55%,#e9f8f3 100%);min-height:100vh}
+header{padding:22px 24px 6px}
+h1{margin:0 0 4px;font-size:26px;font-weight:800;color:#d23d7d;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);max-width:780px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 24px 6px}
+button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;transition:transform .08s,border-color .15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button.on{background:#ffe1ee;border-color:var(--accent)}
+button.big{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;margin-top:6px}
+button.big.undo{background:#fff;color:var(--accent)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.spacer{flex:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;padding:2px 24px 10px;align-items:center}
+.legend i{display:inline-block;width:22px;height:12px;border-radius:5px;vertical-align:-2px;margin-right:5px}
+.main{display:flex;gap:16px;padding:0 24px 28px}
+#map{flex:1;min-width:0;height:640px;background:rgba(255,255,255,.85);border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 28px rgba(224,80,138,.12)}
+svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+svg.drag{cursor:grabbing}
+aside{width:310px;flex:none;background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;max-height:640px;overflow:auto;box-shadow:0 8px 28px rgba(224,80,138,.12)}
+aside h2{margin:0 0 2px;font-size:18px;font-weight:800;color:#d23d7d}
+aside h3{margin:16px 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;cursor:pointer;background:var(--soft)}
+.chip:hover{border-color:var(--accent)}
+.mute{color:var(--mute)}
+.prog{height:12px;border-radius:999px;background:#ffe9f2;overflow:hidden;margin:6px 0}
+.prog b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9cc2,#e0508a,#b07cf0)}
+
+.g-me{--l:#ffd9e8;--b:#f5a9c6;--d:#e0508a}
+.g-math{--l:#e6d9ff;--b:#c4aaf6;--d:#8a5cd6}
+.g-sci{--l:#cdf1e6;--b:#92d9c1;--d:#2f9e82}
+.g-both{--l:#ffe5c8;--b:#ffc68e;--d:#e8883a}
+.node{cursor:pointer}
+.node rect.box{fill:var(--l);stroke:var(--b);stroke-width:2}
+.node text{fill:var(--ink);pointer-events:none}
+.node .code{font-weight:800;font-size:11px}
+.node .nm{font-size:10.5px;opacity:.75}
+.node .ck{fill:#fff;stroke:var(--b);stroke-width:2;cursor:pointer}
+.node .tick{fill:none;stroke:var(--d);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
+.node.done rect.box{fill:var(--d);stroke:var(--d)}
+.node.done text{fill:#fff}
+.node.done .nm{opacity:.9}
+.node.done .ck{stroke:#fff}
+.node.done .tick{opacity:1}
+.node.ready rect.box{stroke:var(--accent);stroke-dasharray:5 4;stroke-width:2.5}
+.node.sel rect.box{stroke:#4b2740;stroke-width:3.5;stroke-dasharray:none}
+.dim{opacity:.16}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.6}
+.edge.co{stroke-dasharray:6 4}
+.edge.check{stroke:#f0a23c}
+.edge.hot{stroke:#7a3a58;stroke-width:2.6}
+.cl{fill:none;stroke:#d63a7a;stroke-width:2.6;stroke-dasharray:1 6;stroke-linecap:round}
+@media (max-width:900px){.main{flex-direction:column}aside{width:auto;max-height:none}#map{height:520px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✿ Crosslinks: BSME + Math Minor ✿</h1>
+  <p>Every required course in the USF 2026-27 BSME flowchart and the Math minor core, on one map. Tick the circle on a course when you finish it and its color gets darker. Click a course to follow its connections, or click a concept to see where an idea shows up again.</p>
+</header>
+<div class="bar" id="bar"></div>
+<div class="legend"></div>
+<div class="main">
+  <div id="map"><svg id="svg"></svg></div>
+  <aside id="panel"></aside>
+</div>
+
+<script>
+const W=172,H=54,GX=196,GY=76,PX=24,PY=24;
+
+/* g: me = BSME, math = Math minor, sci = physics/chem, both = counts for both */
+const N=[
+ {id:'MAC2311',code:'MAC 2311',name:'Calculus I',hrs:4,c:0,r:0,g:'both',note:'The minor also accepts MAC 2281 (Engineering Calculus I) in its place.'},
+ {id:'MAC2312',code:'MAC 2312',name:'Calculus II',hrs:4,c:1,r:0,g:'both',note:'The minor also accepts MAC 2282 (Engineering Calculus II) in its place.'},
+ {id:'MAC2313',code:'MAC 2313',name:'Calculus III',hrs:4,c:2,r:0,g:'both',note:'The minor also accepts MAC 2283 (Engineering Calculus III) in its place.'},
+ {id:'MAP2302',code:'EGN 3433 / MAP 2302',name:'Modern Analysis / Diff Eq',hrs:3,c:3,r:0,g:'me',note:'The chart lets you take EGN 3433 or MAP 2302. Printed prerequisite for EGN 3433: Calc II and PHY 2048.'},
+ {id:'MGF3301',code:'MGF 3301',name:'Bridge to Abstract Math',hrs:3,c:1,r:1,g:'math'},
+ {id:'MAS3105',code:'MAS 3105',name:'Linear Algebra',hrs:3,c:2,r:1,g:'math',note:'Prerequisites for the minor-only courses are not drawn.'},
+ {id:'MAS3156',code:'MAS 3156',name:'Vector Calculus',hrs:3,c:3,r:1,g:'math',note:'Prerequisites for the minor-only courses are not drawn.'},
+ {id:'PHY2048',code:'PHY 2048 + L',name:'Physics I (calc based)',hrs:4,c:1,r:3,g:'sci',note:'The lab (PHY 2048L, 1 hr) is a co-requisite and is merged into this box.'},
+ {id:'PHY2049',code:'PHY 2049 + L',name:'Physics II (calc based)',hrs:4,c:2,r:3,g:'sci',note:'The lab (PHY 2049L, 1 hr) is a co-requisite and is merged into this box.'},
+ {id:'CHM2045',code:'CHM 2045 + L',name:'General Chemistry I',hrs:4,c:0,r:4,g:'sci',note:'The lab (CHM 2045L, 1 hr) is merged into this box.'},
+ {id:'EGN3000',code:'EGN 3000 + L',name:'Foundations of Eng.',hrs:6,c:0,r:6,g:'me',note:'EGN 3000 and its lab (EGN 3000L) are merged into this box.'},
+ {id:'EGN3343',code:'EGN 3343',name:'Thermodynamics I',hrs:3,c:3,r:3,g:'me',note:'Min grade C.'},
+ {id:'EGN3365',code:'EGN 3365',name:'Materials Eng. I',hrs:3,c:3,r:4,g:'me'},
+ {id:'EGN3311',code:'EGN 3311',name:'Statics',hrs:3,c:2,r:5,g:'me',note:'Min grade C+.'},
+ {id:'EML3500',code:'EML 3500',name:'Mechanics of Solids',hrs:3,c:3,r:5,g:'me',note:'Min grade C.'},
+ {id:'EGN3321',code:'EGN 3321',name:'Dynamics',hrs:3,c:3,r:6,g:'me',note:'Min grade C+.'},
+ {id:'EML3022',code:'EML 3022',name:'Comp. Aided Design',hrs:3,c:3,r:7,g:'me'},
+ {id:'EML3035',code:'EML 3035',name:'Programming Concepts',hrs:3,c:3,r:2,g:'me'},
+ {id:'EML3041',code:'EML 3041',name:'Computational Methods',hrs:3,c:4,r:2,g:'me',note:'Restricted: needs Upper Division (ULDP). Needs Thermo and Mechanics of Solids.'},
+ {id:'EML3701',code:'EML 3701',name:'Fluid Systems',hrs:3,c:4,r:3,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
+ {id:'EML4325',code:'EML 4325',name:'Mech. Mfg. Processes',hrs:3,c:4,r:4,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
+ {id:'EML3262',code:'EML 3262',name:'Kinematics & Dyn. of Mach.',hrs:3,c:4,r:6,g:'me',note:'Needs Thermo and Mechanics of Solids.'},
+ {id:'STA',code:'EGN 2440 / STA 2023',name:'Statistics',hrs:3,c:4,r:0,g:'me',note:'The chart lets you take EGN 2440 or STA 2023. No prerequisite is listed.'},
+ {id:'ELEC',code:'EML 3390 / EGN 3373',name:'Electrical Systems',hrs:3,c:4,r:1,g:'me',note:'The chart lets you take EML 3390 or EGN 3373.'},
+ {id:'EML3303',code:'EML 3303',name:'Measurements Lab',hrs:3,c:5,r:0,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'EML4302',code:'EML 4302',name:'Mech. Eng. Lab II',hrs:3,c:6,r:0,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'EML4312',code:'EML 4312',name:'Mechanical Controls',hrs:3,c:6,r:1,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'EML4220',code:'EML 4220',name:'Vibrations',hrs:3,c:6,r:2,g:'me'},
+ {id:'EML4123',code:'EML 4123',name:'Heat Transfer',hrs:3,c:5,r:3,g:'me'},
+ {id:'EML4501',code:'EML 4501',name:'Machine Design',hrs:3,c:5,r:6,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'EML4550',code:'EML 4550',name:'Capstone Design I',hrs:3,c:6,r:5,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'EML4551',code:'EML 4551',name:'Capstone Design II',hrs:3,c:7,r:5,g:'me',note:'Restricted: needs Upper Division (ULDP).'},
+ {id:'ELECTV',code:'Tech / Design / Sci',name:'Electives (3 courses)',hrs:9,c:7,r:2,g:'me',note:'Three 3-hour electives in the chart. No prerequisite lines are drawn for them.'}
+];
+
+/* [from, to, type, how sure]  rule = printed in the chart's text or legend,
+   chart = arrow read from the flowchart, check = hard to trace, verify */
+const E=[
+ ['MAC2311','MAC2312','pre','chart'],['MAC2312','MAC2313','pre','chart'],
+ ['MAC2313','MAP2302','pre','chart'],['MAC2312','MAP2302','pre','rule'],['PHY2048','MAP2302','pre','rule'],
+ ['MAC2311','PHY2048','pre','chart'],['PHY2048','PHY2049','pre','chart'],
+ ['PHY2049','EGN3343','pre','check'],['PHY2048','EGN3311','pre','chart'],['PHY2048','EML3035','pre','check'],
+ ['EGN3311','EML3500','pre','chart'],['EGN3311','EGN3321','pre','chart'],['EGN3311','EGN3365','co','chart'],
+ ['EGN3321','EML3262','pre','chart'],['EML3022','EML3262','pre','chart'],['EGN3365','EML4325','pre','chart'],
+ ['EML3035','EML3041','pre','chart'],['MAP2302','EML3041','pre','chart'],
+ ['EML3701','EML4123','pre','chart'],['EML3262','EML4501','pre','chart'],
+ ['EML4501','EML4550','co','check'],['EML4123','EML4550','co','check'],['EML4550','EML4551','pre','chart'],
+ ['STA','EML3303','pre','chart'],['EML3303','EML4302','pre','chart'],
+ ['ELEC','EML4312','pre','check'],['EML3041','EML4312','pre','check'],
+ ['EML3262','EML4220','pre','check'],['EML3041','EML4220','pre','check'],['EML4312','EML4551','co','check']
+];
+/* chart legend: starred courses need Thermo I and Mechanics of Solids */
+['EML3041','EML3701','EML3262','EML4325'].forEach(t=>{E.push(['EGN3343',t,'pre','rule']);E.push(['EML3500',t,'pre','rule']);});
+
+/* Concept links are a hand-made mapping of where ideas recur. They are not from the catalog. */
+const C=[
+ {id:'grad',name:'Gradient & partial derivatives',desc:'Fields that change in space: temperature in heat transfer, pressure in fluids, potential in circuits.',nodes:['MAC2313','MAS3156','EML3701','EML4123','ELEC']},
+ {id:'flux',name:'Divergence, flux & line integrals',desc:'Vector-calculus tools behind conservation laws in fluids, heat flow and electric fields.',nodes:['MAS3156','EML3701','EML4123','ELEC']},
+ {id:'ode',name:'Differential equations',desc:'Rates of change set up as equations: motion, vibration, control response, transient heat flow.',nodes:['MAP2302','EGN3321','EML4220','EML4312','EML4123']},
+ {id:'eig',name:'Eigenvalues & linear systems',desc:'Solving many equations at once: principal stresses, natural frequencies, stability, matrix solvers.',nodes:['MAS3105','EML3500','EML4220','EML4312','EML3041']},
+ {id:'fbd',name:'Free-body diagrams & equilibrium',desc:'Isolate a body, list the forces, apply Newton. Starts in Statics and runs through machine design.',nodes:['PHY2048','EGN3311','EGN3321','EML3500','EML3262','EML4501']},
+ {id:'energy',name:'Conservation of energy',desc:'Work-energy in physics, the first law in thermo, Bernoulli in fluids, energy balance in heat transfer.',nodes:['PHY2048','EGN3343','EML3701','EML4123']},
+ {id:'num',name:'Numerical methods',desc:'Turning equations into code: root finding, iteration, solving systems on a computer.',nodes:['EML3035','EML3041','EML3701','MAS3105']},
+ {id:'proof',name:'Proof & rigor',desc:'Proof writing from Bridge to Abstract Math supports the theory in linear algebra and vector calculus.',nodes:['MGF3301','MAS3105','MAS3156']},
+ {id:'stress',name:'Stress, strain & material limits',desc:'How materials respond to load, from microstructure to failure design and process choice.',nodes:['EGN3365','EML3500','EML4501','EML4325']},
+ {id:'stat',name:'Statistics & uncertainty',desc:'Measurement error and data scatter in the lab courses.',nodes:['STA','EML3303','EML4302']},
+ {id:'rot',name:'Rotation & oscillation',desc:'Angular motion and periodic response, from Dynamics through linkages to vibrations.',nodes:['PHY2049','EGN3321','EML3262','EML4220']},
+ {id:'sys',name:'Signals & system response',desc:'Inputs and outputs of a system, from circuits to controls.',nodes:['PHY2049','ELEC','EML4312','EML4220']}
+];
+
+const NS='http://www.w3.org/2000/svg';
+const byId={};N.forEach(n=>byId[n.id]=n);
+N.forEach(n=>{n.x=PX+n.c*GX;n.y=PY+n.r*GY});
+const GN={me:'BSME',math:'Math minor',sci:'Physics & chem',both:'Shared by both'};
+const GCOL={me:'#e0508a',math:'#8a5cd6',sci:'#2f9e82',both:'#e8883a'};
+
+/* which courses are done (saved in this browser only) */
+const KEY='crosslinks-bsme-math-done';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>byId[id]))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
+function toggleDone(id){done.has(id)?done.delete(id):done.add(id);save();render()}
+
+const svg=document.getElementById('svg');
+const defs=document.createElementNS(NS,'defs');
+defs.innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d3a9c0"/></marker>';
+svg.appendChild(defs);
+const root=document.createElementNS(NS,'g');svg.appendChild(root);
+const gE=document.createElementNS(NS,'g'),gC=document.createElementNS(NS,'g'),gN=document.createElementNS(NS,'g');
+root.append(gE,gC,gN);
+
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function pathBetween(a,b){
+  let x1,y1,x2,y2;
+  if(b.c>a.c){x1=a.x+W;y1=a.y+H/2;x2=b.x;y2=b.y+H/2;const dx=Math.max(40,(x2-x1)/2);return `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`;}
+  x1=a.x+W;y1=a.y+H/2;x2=b.x+W;y2=b.y+H/2;return `M${x1},${y1} C${x1+70},${y1} ${x2+70},${y2} ${x2},${y2}`;
+}
+
+const edgeEls=E.map(([f,t,type,how])=>{
+  const p=mk('path',{d:pathBetween(byId[f],byId[t]),class:'edge '+(type==='co'?'co ':'')+(how==='check'?'check':''),'marker-end':'url(#ar)'},gE);
+  return {f,t,how,el:p};
+});
+
+const nodeEls={};
+N.forEach(n=>{
+  const g=mk('g',{class:'node g-'+n.g,transform:`translate(${n.x},${n.y})`},gN);
+  mk('rect',{class:'box',width:W,height:H,rx:14},g);
+  const t1=mk('text',{class:'code',x:12,y:22},g);t1.textContent=n.code;
+  const t2=mk('text',{class:'nm',x:12,y:40},g);t2.textContent=n.name;
+  const ck=mk('circle',{class:'ck',cx:W-16,cy:16,r:9},g);
+  mk('path',{class:'tick',d:`M${W-20.5},16 l3.2,3.4 l6,-7`},g);
+  ck.addEventListener('click',e=>{e.stopPropagation();toggleDone(n.id)});
+  ck.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{e.stopPropagation();pick({node:n.id})});
+  nodeEls[n.id]=g;
+});
+
+let state={node:null,concept:null,group:null,check:true};
+
+function neighbors(id){
+  const pre=[],post=[];
+  E.forEach(([f,t])=>{if(t===id)pre.push(f);if(f===id)post.push(t)});
+  return {pre:[...new Set(pre)],post:[...new Set(post)]};
+}
+function conceptsOf(id){return C.filter(c=>c.nodes.includes(id))}
+function isReady(n){
+  if(done.has(n.id))return false;
+  const req=E.filter(e=>e[1]===n.id&&e[2]==='pre');
+  if(!req.length)return ['MAC2311','CHM2045','EGN3000'].includes(n.id);
+  return req.every(e=>done.has(e[0]));
+}
+
+function pick(s){
+  if(s.node!==undefined){state.node=(state.node===s.node)?null:s.node;state.concept=null;}
+  if(s.concept!==undefined){state.concept=(state.concept===s.concept)?null:s.concept;state.node=null;}
+  if(s.group!==undefined){state.group=(state.group===s.group)?null:s.group;}
+  if(s.check!==undefined){state.check=s.check;}
+  render();
+}
+
+function render(){
+  let lit=null,hot=new Set();
+  if(state.node){
+    const nb=neighbors(state.node);
+    lit=new Set([state.node,...nb.pre,...nb.post]);
+    conceptsOf(state.node).forEach(c=>c.nodes.forEach(x=>lit.add(x)));
+    E.forEach(([f,t],i)=>{if(f===state.node||t===state.node)hot.add(i)});
+  }else if(state.concept){
+    lit=new Set(C.find(c=>c.id===state.concept).nodes);
+  }else if(state.group){
+    lit=new Set(N.filter(n=>n.g===state.group||n.g==='both'&&(state.group==='me'||state.group==='math')).map(n=>n.id));
+  }
+  N.forEach(n=>{
+    const g=nodeEls[n.id];
+    g.classList.toggle('dim',!!lit&&!lit.has(n.id));
+    g.classList.toggle('sel',state.node===n.id);
+    g.classList.toggle('done',done.has(n.id));
+    g.classList.toggle('ready',isReady(n));
+  });
+  edgeEls.forEach((e,i)=>{
+    e.el.style.display=(!state.check&&e.how==='check')?'none':'';
+    const on=!lit||(lit.has(e.f)&&lit.has(e.t));
+    e.el.classList.toggle('dim',!on||(!!state.node&&!hot.has(i)));
+    e.el.classList.toggle('hot',hot.has(i));
+  });
+  gC.innerHTML='';
+  let cl=[];
+  if(state.concept)cl=[C.find(c=>c.id===state.concept)];
+  else if(state.node)cl=conceptsOf(state.node);
+  cl.forEach(c=>{
+    const ns=c.nodes.map(id=>byId[id]).sort((a,b)=>a.c-b.c||a.r-b.r);
+    for(let i=0;i<ns.length-1;i++)mk('path',{d:pathBetween(ns[i],ns[i+1]),class:'cl'},gC);
+  });
+  bar();legend();panel();
+}
+
+function bar(){
+  const el=document.getElementById('bar');el.innerHTML='';
+  [['me','BSME'],['math','Math minor'],['sci','Physics & chem']].forEach(([k,l])=>{
+    const b=document.createElement('button');b.className=state.group===k?'on':'';
+    b.innerHTML=`<span class="sw" style="background:${GCOL[k]}"></span>${l}`;
+    b.onclick=()=>pick({group:k});el.appendChild(b);
+  });
+  const t=document.createElement('button');t.className=state.check?'on':'';
+  t.textContent=state.check?'Orange lines: shown':'Orange lines: hidden';
+  t.onclick=()=>pick({check:!state.check});el.appendChild(t);
+  const sp=document.createElement('span');sp.className='spacer';el.appendChild(sp);
+  [['−',()=>zoom(1/1.25)],['+',()=>zoom(1.25)],['Fit',fit]].forEach(([l,f])=>{
+    const b=document.createElement('button');b.textContent=l;b.onclick=f;el.appendChild(b);
+  });
+}
+
+function legend(){
+  const el=document.querySelector('.legend');
+  const sw=(k)=>`<i style="background:var(--l);border:2px solid var(--b)" class="g-${k}"></i>`;
+  el.innerHTML=
+   `<span>${sw('me')}BSME</span><span>${sw('math')}Math minor</span><span>${sw('sci')}Physics &amp; chem</span><span>${sw('both')}Counts for both</span>`+
+   `<span><i style="background:#e0508a"></i>Darker = done</span>`+
+   `<span><i style="border:2px dashed #e0508a;background:#fff"></i>Dashed outline = ready to take</span>`+
+   `<span>Solid line = prerequisite · dashed = pre/co-req</span>`+
+   `<span style="color:#d98a1f">Orange line = read from the chart, double-check</span>`+
+   `<span style="color:#d63a7a">Pink dots = concept link</span>`;
+}
+
+function chip(label,fn){const s=document.createElement('span');s.className='chip';s.textContent=label;s.onclick=fn;return s}
+
+function panel(){
+  const p=document.getElementById('panel');p.innerHTML='';
+  if(state.node){
+    const n=byId[state.node],nb=neighbors(n.id),d=done.has(n.id);
+    p.insertAdjacentHTML('beforeend',`<h2>${n.code}</h2><div>${n.name}</div><div class="mute">${n.hrs} hrs · ${GN[n.g]} · ${d?'done ✓':(isReady(n)?'ready to take':'not done yet')}</div>`);
+    const b=document.createElement('button');b.className='big'+(d?' undo':'');b.textContent=d?'Undo done':'Mark as done ✓';b.onclick=()=>toggleDone(n.id);p.appendChild(b);
+    if(n.note)p.insertAdjacentHTML('beforeend',`<p>${n.note}</p>`);
+    const sec=(title,ids)=>{p.insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);const dv=document.createElement('div');dv.className='chips';
+      if(!ids.length)dv.innerHTML='<span class="mute">None drawn</span>';
+      ids.forEach(i=>dv.appendChild(chip(byId[i].code,()=>pick({node:i}))));p.appendChild(dv)};
+    sec('Needs',nb.pre);sec('Leads to',nb.post);
+    p.insertAdjacentHTML('beforeend','<h3>Recurring concepts</h3>');
+    const dv=document.createElement('div');dv.className='chips';
+    const cs=conceptsOf(n.id);if(!cs.length)dv.innerHTML='<span class="mute">None mapped</span>';
+    cs.forEach(c=>dv.appendChild(chip(c.name,()=>pick({concept:c.id}))));p.appendChild(dv);
+  }else if(state.concept){
+    const c=C.find(x=>x.id===state.concept);
+    p.insertAdjacentHTML('beforeend',`<h2>${c.name}</h2><p>${c.desc}</p><h3>Shows up in</h3>`);
+    const dv=document.createElement('div');dv.className='chips';
+    c.nodes.forEach(i=>dv.appendChild(chip(byId[i].code,()=>pick({node:i}))));p.appendChild(dv);
+    p.insertAdjacentHTML('beforeend','<p class="mute">Concept links are a hand-made mapping, not from the catalog.</p>');
+  }else{
+    const tot=N.reduce((a,n)=>a+n.hrs,0),dh=N.filter(n=>done.has(n.id)).reduce((a,n)=>a+n.hrs,0);
+    p.insertAdjacentHTML('beforeend',`<h2>Your progress</h2>
+      <div><b>${done.size}</b> of ${N.length} boxes · <b>${dh}</b> of ${tot} hrs</div>
+      <div class="prog"><b style="width:${Math.round(100*dh/tot)}%"></b></div>
+      <p class="mute">Tick the circle on a course when you finish it. Your picks are saved in this browser only, nobody else sees them.</p>`);
+    const rb=document.createElement('button');rb.textContent='Reset my courses';
+    rb.onclick=()=>{done.clear();save();render()};p.appendChild(rb);
+    p.insertAdjacentHTML('beforeend','<h3>Concepts</h3>');
+    const dv=document.createElement('div');dv.className='chips';
+    C.forEach(c=>dv.appendChild(chip(c.name,()=>pick({concept:c.id}))));p.appendChild(dv);
+    p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Courses and prerequisite lines: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026). Minor: USF Math minor core list. Gen-ed boxes are left off. The catalog is the official source.</p>');
+  }
+}
+
+/* pan & zoom */
+let tx=0,ty=0,k=1;
+function apply(){root.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`)}
+function zoom(f,cx,cy){
+  const r=svg.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
+  const nk=Math.min(2.5,Math.max(.3,k*f));f=nk/k;
+  tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;apply();
+}
+function fit(){
+  const r=svg.getBoundingClientRect();
+  const w=PX*2+7*GX+W,h=PY*2+7*GY+H;
+  k=Math.min(r.width/w,r.height/h,1.2);tx=(r.width-w*k)/2;ty=(r.height-h*k)/2;apply();
+}
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx,ty,moved:false,id:e.pointerId}});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;svg.setPointerCapture(drag.id);svg.classList.add('drag')}
+  if(!drag.moved)return;tx=drag.tx+dx;ty=drag.ty+dy;apply()});
+svg.addEventListener('pointerup',()=>{svg.classList.remove('drag');if(drag&&!drag.moved&&(state.node||state.concept)){state.node=null;state.concept=null;render()}drag=null});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.1:1/1.1,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+window.addEventListener('resize',fit);
+
+render();fit();
+</script>
+</body>
+</html>
