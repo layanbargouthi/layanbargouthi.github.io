@@ -57,7 +57,8 @@ aside p{margin:8px 0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 .fam rect.bx{stroke-width:1.5}
-.fam text.ft{font-weight:800;font-size:12.5px}
+.fam text.ft{font-weight:800;font-size:13px}
+.fam text.fc{font-size:10px;font-weight:600;fill:#937a87}
 .pill{cursor:pointer}
 .pill rect{stroke-width:1.3}
 .pill text{font-size:11px;pointer-events:none;fill:var(--ink)}
@@ -66,6 +67,9 @@ aside p{margin:8px 0}
 .pill.nb rect{stroke:var(--ink)!important;stroke-width:1.8;stroke-opacity:1!important}
 .dim{opacity:.13}
 .edge{fill:none;stroke:#c7a5b5;stroke-width:1;opacity:.3}
+.edge.rec{stroke:#d99ab4;stroke-dasharray:2 4;opacity:.4}
+.edge.rec.hot{opacity:1;stroke:#cc6c8f;stroke-width:2.2}
+.edge.rec.mid{opacity:.8}
 .edge.mid{opacity:.7;stroke-width:1.4;stroke:#a8879a}
 .edge.inn{stroke:var(--accent);opacity:1;stroke-width:2.2}
 .edge.outt{stroke:var(--out);opacity:1;stroke-width:2.2}
@@ -132,7 +136,7 @@ aside p{margin:8px 0}
 <header>
   <h1><span class="dec">✿</span> Crosslinks <span class="dec b">♡</span> <span class="dec c">★</span></h1>
   <div class="sub">An atlas of the BSME and the Math minor ✿</div>
-  <p>The required courses of the USF 2026-27 BSME flowchart and the Math minor core, on one map. Every concept is wired to the ideas it builds on and to every place it shows up again: the same gradient runs through Calc 3, fluids, and heat transfer. Pick a course to light up its topics, click any concept to follow its lines, and tick the ✓ on courses you have finished to darken what you've covered.</p>
+  <p>The required courses of the USF 2026-27 BSME flowchart and the Math minor core, on one map. Every concept is wired to the ideas it builds on and to every place it shows up again: the same gradient runs through Calc 3, fluids, and heat transfer. Each class is its own box with its own concepts. Click any concept to follow its lines, pick a class to light up its box, and tick the ✓ on classes you have finished to darken their boxes.</p>
 </header>
 <div class="tools"><input type="search" id="q" placeholder="Search a concept"></div>
 <div class="chips" id="chips"></div>
@@ -393,28 +397,45 @@ const EDGES=(
  'fail>design fatigue>bearings beams>bearings fail>bearings dfm>design design>proto uncert>proto fea>design'
 ).split(' ').map(s=>s.split('>'));
 
-/* ---- layout ---- */
+/* ---- layout: every class is its own box ---- */
 const NS='http://www.w3.org/2000/svg';
-const FW=224,PW=204,PH=24,PG=5,GAP=26,HD=36,PX=20,PY=20;
+const FW=224,PW=204,PH=24,PG=5,GAP=26,HD=46,PX=20,PY=20;
 const svg=document.getElementById('svg');
 const root=document.createElementNS(NS,'g');svg.appendChild(root);
-const gF=document.createElementNS(NS,'g'),gE=document.createElementNS(NS,'g'),gP=document.createElementNS(NS,'g');
-root.append(gF,gE,gP);
+const gB=document.createElementNS(NS,'g'),gE=document.createElementNS(NS,'g'),gP=document.createElementNS(NS,'g');
+root.append(gB,gE,gP);
 function mk(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
 
 const CN={};
-let totalW=0,totalH=0,y=PY;
-ROWS.forEach(row=>{
+F.forEach(([fname,pi,cons],fi)=>cons.forEach(([id,name,cs])=>{CN[id]={id,name,courses:cs.split(' '),fam:fi,pi,in:[],out:[],inst:{}}}));
+const edges=[];
+EDGES.forEach(([a,b])=>{
+  if(!CN[a]||!CN[b]){console.error('bad edge',a,b);return}
+  CN[a].out.push(b);CN[b].in.push(a);edges.push([a,b]);
+});
+
+/* rough order the classes are taken in (used to pick which earlier class a link comes from) */
+const ORDER=['C1','CH','P1','C2','P2','C3','BR','DE','LA','VC','ST','PR','TH','MT','DY','MS','CAD','STA','EL','CM','FL','KD','MF','ML','HT','VB','CT','L2','MD','CP'];
+const ORD={};ORDER.forEach((k,i)=>ORD[k]=i);
+const GRID=[['C1','C2','C3','BR','LA','VC'],['DE','P1','P2','CH','PR','STA'],['CAD','CM','ST','DY','MS','MT'],['TH','FL','HT','KD','MF','EL'],['ML','CT','VB','L2','MD','CP']];
+const byCourse={};Object.keys(CR).forEach(k=>byCourse[k]=[]);
+Object.values(CN).forEach(c=>c.courses.forEach(k=>byCourse[k].push(c)));
+
+const INST=[],COL={},BOX={};
+let totalW=0,totalH=0,y=PY,idx=0;
+GRID.forEach(row=>{
   let x=PX,rowH=0;
-  row.forEach(fi=>{
-    const [fname,pi,cons]=F[fi];
-    const h=HD+cons.length*(PH+PG)+8;
+  row.forEach(k=>{
+    const list=byCourse[k],h=HD+list.length*(PH+PG)+8,hue=(idx*47+12)%360;idx++;
+    COL[k]={l:`hsl(${hue},68%,90%)`,d:`hsl(${hue},40%,44%)`,bg:`hsl(${hue},80%,95%)`};
     rowH=Math.max(rowH,h);
-    const g=mk('g',{class:'fam'},gF);
-    mk('rect',{class:'bx',x,y,width:FW,height:h,rx:14,fill:PAL[pi][0],'fill-opacity':.45,stroke:PAL[pi][0]},g);
-    const t=mk('text',{class:'ft',x:x+12,y:y+22,fill:PAL[pi][1]},g);t.textContent=fname;
-    cons.forEach(([id,name,cs],i)=>{
-      CN[id]={id,name,courses:cs.split(' '),fam:fi,pi,x:x+10,y:y+HD+i*(PH+PG),w:PW,h:PH,in:[],out:[]};
+    const g=mk('g',{class:'fam'},gB);BOX[k]=g;
+    mk('rect',{class:'bx',x,y,width:FW,height:h,rx:16,fill:COL[k].bg,'fill-opacity':.85,stroke:COL[k].l},g);
+    const t=mk('text',{class:'ft',x:x+12,y:y+20,fill:COL[k].d},g);t.textContent=CR[k][0];
+    const t2=mk('text',{class:'fc',x:x+12,y:y+35},g);t2.textContent=CR[k][1];
+    list.forEach((c,i)=>{
+      const inst={cid:c.id,k,key:c.id+'@'+k,x:x+10,y:y+HD+i*(PH+PG),w:PW,h:PH};
+      c.inst[k]=inst;INST.push(inst);
     });
     x+=FW+GAP;totalW=Math.max(totalW,x);
   });
@@ -422,30 +443,49 @@ ROWS.forEach(row=>{
 });
 totalH=y;
 
-const edges=[];
-EDGES.forEach(([a,b])=>{
-  if(!CN[a]||!CN[b]){console.error('bad edge',a,b);return}
-  CN[a].out.push(b);CN[b].in.push(a);edges.push([a,b]);
-});
-function pathOf(a,b){
+/* connections between the boxes. "build": a concept feeds one that is taught later or in the same class.
+   "recur": the same concept shows up again in a later class. */
+const iedges=[],seen=new Set();
+function addE(a,b,type){
+  if(!a||!b||a===b)return;
+  const key=a.key+'>'+b.key+type;if(seen.has(key))return;seen.add(key);
+  iedges.push({a,b,type});
+}
+edges.forEach(([a,b])=>{
   const A=CN[a],B=CN[b];
+  B.courses.forEach(kb=>{
+    let ka;
+    if(A.courses.includes(kb))ka=kb;
+    else{
+      const earlier=A.courses.filter(k=>ORD[k]<ORD[kb]).sort((p,q)=>ORD[q]-ORD[p]);
+      ka=earlier.length?earlier[0]:A.courses.slice().sort((p,q)=>ORD[p]-ORD[q])[0];
+    }
+    addE(A.inst[ka],B.inst[kb],'build');
+  });
+});
+Object.values(CN).forEach(c=>{
+  const ks=c.courses.slice().sort((p,q)=>ORD[p]-ORD[q]);
+  for(let i=0;i<ks.length-1;i++)addE(c.inst[ks[i]],c.inst[ks[i+1]],'recur');
+});
+
+function pathOf(A,B){
   if(B.x>A.x+A.w+8){const x1=A.x+A.w,y1=A.y+PH/2,x2=B.x,y2=B.y+PH/2,d=Math.max(40,(x2-x1)/2);return `M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`}
   if(A.x>B.x+B.w+8){const x1=A.x,y1=A.y+PH/2,x2=B.x+B.w,y2=B.y+PH/2,d=Math.max(40,(x1-x2)/2);return `M${x1},${y1} C${x1-d},${y1} ${x2+d},${y2} ${x2},${y2}`}
   const x1=A.x+A.w,y1=A.y+PH/2,x2=B.x+B.w,y2=B.y+PH/2,d=44+Math.abs(y2-y1)*.12;
   return `M${x1},${y1} C${x1+d},${y1} ${x2+d},${y2} ${x2},${y2}`;
 }
-const edgeEls=edges.map(([a,b])=>({a,b,el:mk('path',{class:'edge',d:pathOf(a,b)},gE)}));
+iedges.forEach(e=>{e.el=mk('path',{class:'edge '+(e.type==='recur'?'rec':'build'),d:pathOf(e.a,e.b)},gE)});
 
-Object.values(CN).forEach(c=>{
-  const g=mk('g',{class:'pill',transform:`translate(${c.x},${c.y})`},gP);
-  mk('rect',{width:c.w,height:PH,rx:8},g);
-  const t=mk('text',{x:9,y:16},g);t.textContent=c.name;
-  g.addEventListener('click',e=>{e.stopPropagation();pick({concept:c.id})});
-  c.el=g;c.rect=g.firstChild;
+INST.forEach(n=>{
+  const g=mk('g',{class:'pill',transform:`translate(${n.x},${n.y})`},gP);
+  mk('rect',{width:n.w,height:PH,rx:8},g);
+  const t=mk('text',{x:9,y:16},g);t.textContent=CN[n.cid].name;
+  g.addEventListener('click',e=>{e.stopPropagation();pick({concept:n.cid})});
+  n.el=g;n.rect=g.firstChild;
 });
 
 /* ---- state ---- */
-const KEY='crosslinks2-done';
+const KEY='crosslinks3-done';
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(k=>CR[k]))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
@@ -461,26 +501,44 @@ function pick(s){
 function render(){
   const q=S.q.trim().toLowerCase();
   let lit=null;
-  if(S.concept){const c=CN[S.concept];lit=new Set([c.id,...c.in,...c.out])}
-  else if(S.course){lit=new Set(Object.values(CN).filter(c=>c.courses.includes(S.course)).map(c=>c.id))}
-  else if(q){lit=new Set(Object.values(CN).filter(c=>c.name.toLowerCase().includes(q)).map(c=>c.id))}
-  Object.values(CN).forEach(c=>{
-    const L=learned(c),p=PAL[c.pi];
-    c.rect.setAttribute('fill',L?p[1]:p[0]);
-    c.rect.setAttribute('stroke',p[1]);
-    c.rect.setAttribute('stroke-opacity',L?1:.45);
-    c.el.classList.toggle('learned',L);
-    c.el.classList.toggle('dim',!!lit&&!lit.has(c.id));
-    c.el.classList.toggle('sel',S.concept===c.id);
-    c.el.classList.toggle('nb',!!S.concept&&c.id!==S.concept&&lit.has(c.id));
+  if(S.concept){
+    lit=new Set();
+    INST.forEach(n=>{if(n.cid===S.concept)lit.add(n.key)});
+    iedges.forEach(e=>{if(e.a.cid===S.concept||e.b.cid===S.concept){lit.add(e.a.key);lit.add(e.b.key)}});
+  }else if(S.course){
+    lit=new Set();
+    INST.forEach(n=>{if(n.k===S.course)lit.add(n.key)});
+    iedges.forEach(e=>{if(e.a.k===S.course||e.b.k===S.course){lit.add(e.a.key);lit.add(e.b.key)}});
+  }else if(q){
+    lit=new Set(INST.filter(n=>CN[n.cid].name.toLowerCase().includes(q)).map(n=>n.key));
+  }
+  INST.forEach(n=>{
+    const L=done.has(n.k),c=COL[n.k];
+    n.rect.setAttribute('fill',L?c.d:c.l);
+    n.rect.setAttribute('stroke',c.d);
+    n.rect.setAttribute('stroke-opacity',L?1:.45);
+    n.el.classList.toggle('learned',L);
+    n.el.classList.toggle('dim',!!lit&&!lit.has(n.key));
+    n.el.classList.toggle('sel',S.concept===n.cid);
+    n.el.classList.toggle('nb',!!S.concept&&n.cid!==S.concept&&lit.has(n.key));
   });
-  edgeEls.forEach(({a,b,el})=>{
-    let cls='edge';
+  Object.keys(BOX).forEach(k=>{
+    const has=!lit||INST.some(n=>n.k===k&&lit.has(n.key));
+    BOX[k].classList.toggle('dim',!has);
+  });
+  iedges.forEach(e=>{
+    let cls='edge '+(e.type==='recur'?'rec':'build');
     if(S.concept){
-      if(b===S.concept)cls+=' inn';else if(a===S.concept)cls+=' outt';else cls+=' dim';
-    }else if(lit&&lit.has(a)&&lit.has(b))cls+=' mid';
-    else if(lit)cls+=' dim';
-    el.setAttribute('class',cls);
+      if(e.a.cid===S.concept||e.b.cid===S.concept){
+        if(e.type==='recur')cls+=' hot';
+        else if(e.b.cid===S.concept)cls+=' inn';else cls+=' outt';
+      }else cls+=' dim';
+    }else if(S.course){
+      if(e.a.k===S.course||e.b.k===S.course)cls+=' mid';else cls+=' dim';
+    }else if(lit){
+      if(lit.has(e.a.key)&&lit.has(e.b.key))cls+=' mid';else cls+=' dim';
+    }
+    e.el.setAttribute('class',cls);
   });
   chips();panel();
 }
@@ -528,7 +586,7 @@ function panel(){
     c.out.forEach(i=>d.appendChild(cardOf(i,'used in','out')));
     if(!c.in.length&&!c.out.length)d.innerHTML='<span class="mute">Nothing drawn</span>';
     p.appendChild(d);
-    p.insertAdjacentHTML('beforeend','<p class="mute">Rose lines and left bars come in from what this builds on. Green ones go out to what uses it.</p>');
+    p.insertAdjacentHTML('beforeend','<p class="mute">Rose lines and left bars come in from what this builds on. Green ones go out to what uses it. Dotted rose lines link the same concept in other classes.</p>');
   }else if(S.course){
     const k=S.course,cs=Object.values(CN).filter(c=>c.courses.includes(k));
     p.insertAdjacentHTML('beforeend',`<h2>${CR[k][0]}</h2><div class="mute">${CR[k][1]} · ${cs.length} concepts</div>`);
@@ -539,12 +597,12 @@ function panel(){
   }else{
     const cov=Object.values(CN).filter(learned).length;
     p.insertAdjacentHTML('beforeend',`<h2>How to read the map</h2>
-     <p>${nC} concepts and ${edges.length} connections. Each color is a topic family; a line means one idea is used to build, evaluate, or apply the other.</p>
-     <p>Pick a course above to light up its topics, then click any concept to follow its lines back to the math it depends on and forward to everywhere it is used.</p>
+     <p>${nC} concepts, shown once in every class that teaches them, with ${iedges.length} connections. Each class is its own colored box. A solid line means one idea builds on another; a rose dotted line links the same concept where it shows up again in a later class.</p>
+     <p>Pick a class above to light up its box, then click any concept to follow its lines back to the math it depends on and forward to everywhere it is used.</p>
      <h3>Your progress</h3>
-     <div><b>${done.size}</b> of ${Object.keys(CR).length} courses finished · <b>${cov}</b> of ${nC} concepts covered</div>
+     <div><b>${done.size}</b> of ${Object.keys(CR).length} classes finished · <b>${cov}</b> of ${nC} concepts covered</div>
      <div class="prog"><b style="width:${Math.round(100*cov/nC)}%"></b></div>
-     <p class="mute">Tick the ✓ on a course chip when you finish it. Covered concepts turn dark. Your picks are saved in this browser only.</p>`);
+     <p class="mute">Tick the ✓ on a class chip when you finish it and that class's box turns dark. Your picks are saved in this browser only.</p>`);
     const rb=document.createElement('button');rb.textContent='Reset my courses';rb.onclick=()=>{done.clear();save();render()};p.appendChild(rb);
     p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Course list and prerequisites: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026), and the USF Math minor core list. Concepts, descriptions and connections are a hand-made mapping of typical course content, not from the catalog or a syllabus. Gen-ed courses are left off.</p>');
   }
