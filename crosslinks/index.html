@@ -53,6 +53,10 @@ aside p{margin:8px 0}
 .mini.out{border-left:4px solid var(--out)}
 .pillc{border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:12.5px;cursor:pointer;background:#fff}
 .pillc:hover{border-color:var(--accent)}
+.reach{margin:6px 24px 2px;padding:10px 14px;border-radius:16px;background:#fff7fa;border:1.5px dashed #e7a9bf;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.reach b{color:var(--accent)}
+.reach small{display:block;color:var(--mute);margin-top:3px;font-size:11.5px}
+.reachtag{display:inline-block;margin:2px 0 6px;padding:3px 10px;border-radius:999px;background:#fde8f0;color:#a8486b;font-size:12px}
 .prog{height:10px;border-radius:999px;background:#fae6ee;overflow:hidden;margin:6px 0}
 .prog b{display:block;height:100%;background:linear-gradient(90deg,#f6b8cd,#cc6c8f);border-radius:999px}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -141,6 +145,7 @@ aside p{margin:8px 0}
 </header>
 <div class="tools"><input type="search" id="q" placeholder="Search a concept"></div>
 <div class="chips" id="chips"></div>
+<div class="reach" id="reach"></div>
 <div class="zoombar"><button id="zo">−</button><button id="zi">+</button><button id="zf">Fit</button></div>
 <div class="main">
   <div id="map"><svg id="svg"></svg></div>
@@ -509,6 +514,18 @@ INST.forEach(n=>{
   n.el=g;n.rect=g.firstChild;
 });
 
+
+/* ---- rough reach estimates: % of the world's adults (25+) who have taken a class covering this ----
+   NOT measured. No source counts this per class. Built from: ~17% of world adults hold a tertiary
+   credential (my approximation, not a figure I could confirm), OECD data (about a quarter of tertiary grads
+   studied STEM, engineering is about 12.6% of bachelor's grads), and US data (16% of 2019 HS grads completed calculus).
+   Treat every number as order-of-magnitude. */
+const REACH={C1:8,C2:5,C3:3,BR:1,LA:4,VC:2,DE:3,TP:0.1,P1:4,P2:2.5,CH:15,P1L:4,P2L:2.5,CHL:12,FE:0.7,FEL:0.5,
+ ST:0.8,DY:0.7,MS:0.8,TH:0.8,MT:0.8,CAD:1,PR:3,CM:1,FL:0.7,MF:0.5,KD:0.4,STA:8,EL:1,ML:0.5,L2:0.4,CT:0.4,VB:0.3,HT:0.5,MD:0.4,CP1:0.5,CP2:0.5};
+const fmtPct=p=>p>=1?'~'+(p%1?p.toFixed(1):p)+'%':'~'+p+'%';
+const oneIn=p=>{const n=Math.round(100/p);return n>=1000?'about 1 in '+(Math.round(n/100)*100).toLocaleString():n>=100?'about 1 in '+(Math.round(n/10)*10):'about 1 in '+n};
+const reachOf=ks=>ks.length?Math.max(...ks.map(k=>REACH[k]||0)):0;
+
 /* ---- state ---- */
 const KEY='crosslinks3-done';
 let done=new Set();
@@ -565,7 +582,17 @@ function render(){
     }
     e.el.setAttribute('class',cls);
   });
-  chips();panel();
+  chips();panel();reachBar();
+}
+
+
+function reachBar(){
+  const el=document.getElementById('reach');
+  const ks=[...done];
+  if(!ks.length){el.innerHTML='🌍 Tick a class you have finished and this will show roughly what share of the world\'s adults have taken a class like it.<small>Rough estimates, not measured statistics.</small>';return}
+  let rare=ks[0];ks.forEach(k=>{if((REACH[k]||99)<(REACH[rare]||99))rare=k});
+  const sets=ks.map(k=>REACH[k]||0);
+  el.innerHTML=`🌍 Your rarest finished class is <b>${CR[rare][0]}</b>: only ${fmtPct(REACH[rare])} of the world's adults (${oneIn(REACH[rare])}) have taken a class covering it. Having finished all ${ks.length} of your ticked classes puts you at or below that, so well under ${fmtPct(REACH[rare])} of people.<small>Rough estimates, not measured statistics. Click a class or concept to see its estimate.</small>`;
 }
 
 function chips(){
@@ -602,6 +629,8 @@ function panel(){
     const c=CN[S.concept],fam=F[c.fam];
     p.insertAdjacentHTML('beforeend',`<div class="fam-tag" style="color:${PAL[c.pi][1]}">${fam[0]}</div><h2>${c.name}</h2>`);
     if(learned(c))p.insertAdjacentHTML('beforeend','<div class="mute">Covered by a course you finished ✓</div>');
+    const rc=reachOf(c.courses);
+    p.insertAdjacentHTML('beforeend',`<div class="reachtag">🌍 ${fmtPct(rc)} of world adults (${oneIn(rc)}) have taken a class covering this · estimate</div>`);
     box('Taught in',c.courses.map(k=>pill(CR[k][0],()=>pick({course:k}))));
     p.insertAdjacentHTML('beforeend',`<p>${DESC[c.id]||''}</p>`);
     if(FORM[c.id])p.insertAdjacentHTML('beforeend',`<h3>Key formula</h3><div class="formula">${FORM[c.id]}</div>`);
@@ -615,6 +644,7 @@ function panel(){
   }else if(S.course){
     const k=S.course,cs=Object.values(CN).filter(c=>c.courses.includes(k));
     p.insertAdjacentHTML('beforeend',`<h2>${CR[k][0]}</h2><div class="mute">${CR[k][1]} · ${cs.length} concepts</div>`);
+    p.insertAdjacentHTML('beforeend',`<div class="reachtag">🌍 ${fmtPct(REACH[k]||0)} of world adults (${oneIn(REACH[k]||1)}) have taken a class like this · estimate</div><br>`);
     const b=document.createElement('button');b.style.marginTop='8px';b.textContent=done.has(k)?'Undo finished':'Mark as finished ✓';
     b.onclick=()=>{done.has(k)?done.delete(k):done.add(k);save();render()};p.appendChild(b);
     box('Concepts in this course',cs.map(c=>pill(c.name,()=>pick({concept:c.id}))));
@@ -629,7 +659,7 @@ function panel(){
      <div class="prog"><b style="width:${Math.round(100*cov/nC)}%"></b></div>
      <p class="mute">Tick the ✓ on a class chip when you finish it and that class's box turns dark. Your picks are saved in this browser only.</p>`);
     const rb=document.createElement('button');rb.textContent='Reset my courses';rb.onclick=()=>{done.clear();save();render()};p.appendChild(rb);
-    p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Course list and prerequisites: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026), and the USF Math minor core list. Concepts, descriptions and connections are a hand-made mapping of typical course content, not from the catalog or a syllabus. Gen-ed courses are left off.</p>');
+    p.insertAdjacentHTML('beforeend','<h3>Sources</h3><p class="mute">Course list and prerequisites: USF BSME flowchart, 2026-27 catalog (updated 6/4/2026), and the USF Math minor core list. Concepts, descriptions and connections are a hand-made mapping of typical course content, not from the catalog or a syllabus. Gen-ed courses are left off.</p><h3>About the world percentages</h3><p class="mute">No one counts how many people worldwide took a given class, so these are my rough estimates, not statistics. I started from the share of adults with a college degree (I estimate roughly 17% worldwide, which I could not confirm), then used OECD figures (about a quarter of graduates studied STEM, engineering is about 12.6% of bachelor\'s graduates) and US data (16% of 2019 high school graduates completed calculus), and scaled down for upper-level classes. Expect them to be off by a factor of two or more, and they lean toward richer countries because that is where the data is.</p>');
   }
 }
 
